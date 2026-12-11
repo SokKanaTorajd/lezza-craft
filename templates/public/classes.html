@@ -1,0 +1,301 @@
+{% extends "public/_layout.html" %}
+{% block title %}Pop-Up Class & Galeri Momen — {{ settings.BRAND_NAME }}{% endblock %}
+
+{% block page_body %}
+{% set contact = site_contact if site_contact is defined else get_site_contact() %}
+<div x-data="classBooking()">
+  <!-- Header & Galeri Momen -->
+  <section class="py-12 sm:py-16 bg-gradient-to-b from-blush/65 to-cream">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-rosepastel text-xs font-extrabold text-dusty">
+          <i data-lucide="palette" class="w-3.5 h-3.5"></i> Pop-Up Class Situbondo
+        </span>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-berry">Pengalaman Seru Merangkai Kawat Bulu</h1>
+        <p class="text-sm sm:text-base text-berry/80">
+          Nikmati dua jam berkreasi bersama teman baru di kafe pilihan Situbondo. Semua bahan lengkap dan peralatan kami sediakan — kamu cukup hadir dan bawa pulang hasil karyamu!
+        </p>
+      </div>
+
+      <!-- Galeri Momen -->
+      <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {% for m in moments %}
+        <div @click="lightbox = { open: true, src: {{ m.image_url | tojson }}, title: {{ m.title | tojson }}, caption: {{ m.caption | tojson }}, location: {{ m.location | tojson }} }"
+          class="soft-card rounded-3xl overflow-hidden cursor-pointer group flex flex-col">
+          <div class="relative aspect-[4/3] overflow-hidden bg-blush">
+            <img src="{{ m.image_url }}" alt="{{ m.title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-[11px] font-bold text-berry flex items-center gap-1">
+              <i data-lucide="map-pin" class="w-3 h-3 text-dusty"></i> {{ m.location }}
+            </span>
+          </div>
+          <div class="p-4">
+            <h3 class="font-bold text-sm text-berry">{{ m.title }}</h3>
+            <p class="text-xs text-berry/75 mt-1">{{ m.caption }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Jadwal Mendatang -->
+  <section class="py-12 bg-cream">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="mb-7">
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-berry">Pilih Jadwal Pop-Up Class</h2>
+        <p class="text-sm text-berry/75 mt-1">Klik tombol <strong>Daftar Kelas</strong> pada sesi pilihanmu — kelas akan langsung terpilih di formulir pendaftaran di bawah.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for item in sessions %}
+        {% set s = item.obj %}
+        <div class="soft-card rounded-3xl p-6 flex flex-col justify-between bg-white"
+          :class="selectedId === {{ s.id }} ? 'ring-2 ring-dusty' : ''">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full bg-blush text-dusty text-[11px] font-extrabold">{{ AUDIENCE_LABELS.get(s.audience_type, 'Terbuka') }}</span>
+              <span class="text-xs font-extrabold {{ 'text-emerald-700' if item.remaining_seats > 0 else 'text-rose-600' }}">
+                {{ 'Sisa ' ~ item.remaining_seats ~ '/' ~ s.max_participants ~ ' kursi' if item.remaining_seats > 0 else 'Kuota Penuh' }}
+              </span>
+            </div>
+            <h3 class="font-serif text-xl font-bold text-berry leading-snug">{{ s.title }}</h3>
+            {% if s.partner_name %}<p class="text-xs font-bold text-dusty mt-1">{{ s.partner_name }}</p>{% endif %}
+            <p class="text-xs text-berry/75 mt-2 leading-relaxed">{{ s.description }}</p>
+
+            <div class="mt-4 space-y-1.5 text-xs text-berry/85 bg-cream rounded-2xl p-3.5 border border-blush">
+              <p class="flex items-center gap-2"><i data-lucide="calendar" class="w-3.5 h-3.5 text-dusty"></i> <strong>{{ s.session_date | id_date }}</strong> • {{ s.start_time }} WIB ({{ s.duration_hours }} jam)</p>
+              <p class="flex items-center gap-2"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-dusty"></i> {{ s.venue_name }}</p>
+              <p class="flex items-center gap-2"><i data-lucide="users" class="w-3.5 h-3.5 text-dusty"></i> {{ s.age_note }}</p>
+            </div>
+
+            <ul class="mt-3 space-y-1 text-xs text-berry/80">
+              {% for b in item.benefits_list %}
+              <li class="flex items-start gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-dusty shrink-0 mt-0.5"></i><span>{{ b }}</span></li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-blush flex items-center justify-between gap-2">
+            <span class="font-serif text-2xl font-bold text-berry">{{ s.price | idr }}</span>
+            <button type="button"
+              {% if item.remaining_seats <= 0 %}disabled{% endif %}
+              @click="pickSession({{ s.id }})"
+              class="rounded-2xl bg-dusty hover:bg-berry disabled:bg-gray-300 text-white font-bold text-xs px-4 py-3 transition">
+              {{ 'Daftar Kelas' if item.remaining_seats > 0 else 'Penuh' }}
+            </button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Formulir Pendaftaran Kelas (Checkout-style dengan Auto-Select) -->
+  <section id="daftar-kelas" class="py-14 bg-white border-t border-rosepastel/60">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+      <div class="bg-cream rounded-3xl border border-rosepastel p-6 sm:p-8 shadow-soft">
+        <div class="mb-6">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-dusty">Formulir Pendaftaran</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-berry mt-1">Pesan Kursi Pop-Up Class</h2>
+          <p class="text-xs text-berry/75 mt-1">Transfer resmi: <strong>{{ contact.bank_line }}</strong> — atau pilih bayar langsung di lokasi saat hari kelas.</p>
+        </div>
+
+        {% if not open_sessions %}
+        <div class="rounded-2xl bg-blush p-5 text-sm font-bold text-berry">
+          Saat ini seluruh jadwal sedang penuh. Hubungi kami via WhatsApp untuk info jadwal berikutnya atau sesi privat!
+        </div>
+        {% else %}
+        <form @submit.prevent="submit()" class="space-y-4 text-sm">
+          <input type="text" x-model="form.website_url" class="hp-field" tabindex="-1" autocomplete="off" />
+
+          <div>
+            <label class="block text-xs font-bold text-berry mb-1">Kelas Pilihan</label>
+            <select x-model.number="selectedId" @change="resetPromo()" required
+              class="w-full rounded-2xl border border-rosepastel bg-white px-4 py-3 font-bold text-berry">
+              {% for item in open_sessions %}
+              <option value="{{ item.obj.id }}">{{ item.obj.title }} — {{ item.obj.session_date | id_date }} ({{ item.obj.price | idr }}, sisa {{ item.remaining_seats }} kursi)</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-berry mb-1">Nama Lengkap Peserta</label>
+              <input type="text" required x-model="form.participant_name" placeholder="Nama peserta"
+                class="w-full rounded-2xl border border-rosepastel bg-white px-4 py-2.5" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-berry mb-1">No. WhatsApp Aktif</label>
+              <input type="tel" required x-model="form.participant_phone" placeholder="08xxxxxxxxxx"
+                class="w-full rounded-2xl border border-rosepastel bg-white px-4 py-2.5" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-berry mb-1">Kategori Usia</label>
+              <select x-model="form.participant_age_group" class="w-full rounded-2xl border border-rosepastel bg-white px-3 py-2.5">
+                {% for cat in AGE_CATEGORIES %}
+                <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-berry mb-1">Jumlah Kursi</label>
+              <input type="number" min="1" :max="currentSession ? Math.min(10, currentSession.remaining) : 1" required
+                x-model.number="form.seats" @input="resetPromo()"
+                class="w-full rounded-2xl border border-rosepastel bg-white px-4 py-2.5" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-berry mb-1">Metode Pembayaran</label>
+              <select x-model="form.payment_method" class="w-full rounded-2xl border border-rosepastel bg-white px-3 py-2.5">
+                <option value="TRANSFER_SEKARANG">Transfer Sekarang</option>
+                <option value="BAYAR_HARI_H">Bayar di Tempat (Hari-H)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-bold text-berry mb-1">Kode Promo Kelas (Opsional)</label>
+              <div class="flex gap-2">
+                <input type="text" x-model="form.promo_code" placeholder="Misal: KELASSORE5K"
+                  class="flex-1 rounded-2xl border border-rosepastel bg-white px-3.5 py-2.5 text-xs uppercase font-bold" />
+                <button type="button" @click="applyPromo()" class="rounded-2xl bg-blush hover:bg-rosepastel text-berry font-bold text-xs px-4">Pakai</button>
+              </div>
+              <p x-show="promoMsg" x-text="promoMsg" class="text-[11px] font-bold mt-1" :class="promoDiscount > 0 ? 'text-emerald-700' : 'text-rose-600'"></p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-berry mb-1">Catatan (Opsional)</label>
+              <input type="text" x-model="form.notes" placeholder="Misal: ikut bersama teman"
+                class="w-full rounded-2xl border border-rosepastel bg-white px-3.5 py-2.5" />
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-blush/55 p-4 flex items-center justify-between text-sm font-bold text-berry">
+            <div>
+              <span x-text="currentSession ? currentSession.title : ''"></span>
+              <p class="text-xs font-normal text-berry/70" x-show="promoDiscount > 0" x-text="'Diskon promo: -' + formatRp(promoDiscount)"></p>
+            </div>
+            <span class="text-lg font-extrabold text-dusty" x-text="formatRp(finalTotal)"></span>
+          </div>
+
+          <div x-show="error" x-text="error" x-cloak class="rounded-2xl bg-rose-50 border border-rose-200 p-3 text-xs font-bold text-rose-700"></div>
+
+          <button type="submit" :disabled="loading"
+            class="w-full rounded-2xl bg-dusty hover:bg-berry text-white font-bold py-3.5 shadow-soft transition">
+            <span x-show="!loading">Konfirmasi Pendaftaran & Dapatkan Kartu Peserta</span>
+            <span x-show="loading" x-cloak>Memproses Pendaftaran...</span>
+          </button>
+
+          <p class="text-center text-xs text-berry/70">
+            Kebijakan fleksibel: berhalangan hadir? Tersedia opsi <strong>ganti jadwal</strong> atau <strong>refund</strong> maksimal H-1 via WhatsApp.
+          </p>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightbox Modal -->
+  <div x-show="lightbox.open" x-cloak @click="lightbox.open = false"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-berrydark/75 backdrop-blur-sm">
+    <div @click.stop class="max-w-xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl">
+      <img :src="lightbox.src" :alt="lightbox.title" class="w-full max-h-[65vh] object-cover" />
+      <div class="p-5 flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold text-dusty" x-text="lightbox.location"></p>
+          <h4 class="font-serif text-lg font-bold text-berry" x-text="lightbox.title"></h4>
+          <p class="text-xs text-berry/75 mt-1" x-text="lightbox.caption"></p>
+        </div>
+        <button type="button" @click="lightbox.open = false" class="p-2 rounded-xl bg-blush text-berry shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  function classBooking() {
+    const sessions = [
+      {% for item in open_sessions %}
+      { id: {{ item.obj.id }}, title: {{ item.obj.title | tojson }}, price: {{ item.obj.price }}, remaining: {{ item.remaining_seats }} }{{ ',' if not loop.last else '' }}
+      {% endfor %}
+    ];
+    return {
+      sessions,
+      selectedId: {{ selected_session_id or 'null' }},
+      lightbox: { open: false, src: '', title: '', caption: '', location: '' },
+      promoDiscount: 0,
+      promoMsg: '',
+      loading: false,
+      error: '',
+      form: {
+        participant_name: '',
+        participant_phone: '',
+        participant_age_group: {{ AGE_CATEGORIES[2] | tojson }},
+        seats: 1,
+        payment_method: 'TRANSFER_SEKARANG',
+        promo_code: '',
+        notes: '',
+        website_url: '',
+      },
+      get currentSession() {
+        return this.sessions.find(s => s.id === Number(this.selectedId)) || null;
+      },
+      get finalTotal() {
+        const sub = (this.currentSession ? this.currentSession.price : 0) * (this.form.seats || 1);
+        return Math.max(0, sub - this.promoDiscount);
+      },
+      formatRp(val) {
+        return 'Rp ' + Number(val || 0).toLocaleString('id-ID');
+      },
+      pickSession(id) {
+        this.selectedId = id;
+        this.resetPromo();
+        document.getElementById('daftar-kelas')?.scrollIntoView({ behavior: 'smooth' });
+      },
+      resetPromo() {
+        this.promoDiscount = 0;
+        this.promoMsg = '';
+      },
+      async applyPromo() {
+        this.resetPromo();
+        if (!this.form.promo_code.trim() || !this.selectedId) return;
+        const res = await fetch('/api/promos/validate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: this.form.promo_code, session_id: Number(this.selectedId), seats: this.form.seats || 1 }),
+        });
+        const data = await res.json();
+        if (!res.ok) this.promoMsg = data.detail || 'Promo tidak berlaku.';
+        else {
+          this.promoDiscount = data.discount_amount;
+          this.promoMsg = `Promo ${data.code} aktif! Hemat ${this.formatRp(data.discount_amount)}.`;
+        }
+      },
+      async submit() {
+        this.error = '';
+        this.loading = true;
+        try {
+          const res = await fetch('/api/workshops/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ session_id: Number(this.selectedId), ...this.form }),
+          });
+          const data = await res.json();
+          if (!res.ok) this.error = data.detail || 'Gagal mendaftar.';
+          else window.location.href = data.redirect_url;
+        } catch (_) {
+          this.error = 'Terjadi gangguan koneksi.';
+        } finally {
+          this.loading = false;
+        }
+      },
+    };
+  }
+</script>
+{% endblock %}

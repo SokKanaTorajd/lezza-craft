@@ -1,0 +1,168 @@
+{% extends "admin/_layout.html" %}
+{% from "admin/_pagination.html" import render_pagination %}
+
+{% block admin_body %}
+<div x-data="{ newClassOpen: false }" class="space-y-5">
+  <!-- Tabs ordered by operational urgency + New Class Button -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div class="flex flex-wrap gap-1.5">
+      {% for tkey, tlabel in [
+        ('upcoming', 'Kelas Mendatang / Aktif'),
+        ('pending_payment', 'Menunggu Pembayaran'),
+        ('completed', 'Riwayat Selesai'),
+        ('draft_cancelled', 'Draft / Dibatalkan'),
+        ('moments', 'Galeri Momen'),
+      ] %}
+      <a href="/admin/classes?tab={{ tkey }}"
+        class="px-4 py-2 rounded-full text-xs font-bold transition {{ 'bg-dusty text-white shadow-sm' if active_tab == tkey else 'bg-white text-berry border border-rosepastel hover:bg-blush' }}">
+        {{ tlabel }}
+      </a>
+      {% endfor %}
+    </div>
+    <button type="button" @click="newClassOpen = true"
+      class="inline-flex items-center gap-1.5 rounded-full bg-berry hover:bg-dusty text-white text-xs font-bold px-4 py-2.5 shadow-sm self-start">
+      <i data-lucide="plus" class="w-4 h-4"></i> Buat Jadwal Kelas
+    </button>
+  </div>
+
+  <!-- Search + Content Card -->
+  <div class="bg-white rounded-3xl border border-rosepastel/70 p-6 space-y-4">
+    <form method="get" action="/admin/classes" class="flex flex-wrap gap-2 text-xs">
+      <input type="hidden" name="tab" value="{{ active_tab }}" />
+      <input type="search" name="q" value="{{ q }}" placeholder="Cari nama kelas, lokasi, peserta, atau kode CLS-..."
+        class="flex-1 min-w-[220px] rounded-2xl border border-rosepastel px-4 py-2.5 font-semibold" />
+      <button type="submit" class="rounded-2xl bg-dusty hover:bg-berry text-white font-bold px-5 py-2.5">Cari</button>
+    </form>
+
+    {% set base_url = '/admin/classes?tab=' ~ active_tab ~ '&q=' ~ (q | urlencode) %}
+
+    {% if session_page %}
+      {{ render_pagination(session_page, base_url) }}
+      {% if not session_page.items %}
+      <p class="text-sm text-berry/65 py-8 text-center">Belum ada data kelas pada tab ini.</p>
+      {% else %}
+      <div class="grid md:grid-cols-2 gap-4">
+        {% for s in session_page.items %}
+        {% set booked = booked_map.get(s.id, 0) %}
+        {% set smeta = SESSION_STATUS_META.get(s.status, {'label': s.status, 'cls': 'bg-gray-100 text-gray-800'}) %}
+        <div class="rounded-2xl border border-blush bg-cream/60 p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ smeta.cls }}">{{ smeta.label }}</span>
+              <span class="text-xs font-extrabold text-dusty">{{ s.price | idr }}</span>
+            </div>
+            <a href="/admin/classes/{{ s.id }}" class="font-serif text-lg font-bold text-berry hover:text-dusty block">{{ s.title }}</a>
+            <p class="text-xs text-berry/75">{{ s.session_date | id_date }} • {{ s.start_time }} WIB ({{ s.duration_hours }} jam) • {{ s.venue_name }}</p>
+            <p class="text-xs font-bold text-berry/80">Okupansi: {{ booked }}/{{ s.max_participants }} kursi • {{ AUDIENCE_LABELS.get(s.audience_type, '') }}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-blush text-xs">
+            <a href="/admin/classes/{{ s.id }}" class="font-extrabold text-dusty hover:underline">Lihat Detail & Peserta →</a>
+            <a href="/classes?session_id={{ s.id }}#daftar-kelas" target="_blank" class="text-berry/60 hover:text-berry">Preview Publik</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {{ render_pagination(session_page, base_url) }}
+    {% endif %}
+
+    {% if reg_page %}
+      {{ render_pagination(reg_page, base_url) }}
+      {% if not reg_page.items %}
+      <p class="text-sm text-berry/65 py-8 text-center">Semua pendaftaran transfer sudah terkonfirmasi!</p>
+      {% else %}
+      <div class="space-y-3">
+        {% for item in reg_page.items %}
+        {% set r = item.obj %}
+        <div class="rounded-2xl border border-blush bg-cream/60 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="text-xs space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="/kelas/{{ r.reg_code }}" target="_blank" class="font-extrabold text-berry hover:underline">{{ r.reg_code }}</a>
+              <span class="font-bold text-dusty">{{ r.total_amount | idr }} ({{ r.seats }} kursi)</span>
+            </div>
+            <p class="font-bold text-berry">{{ r.participant_name }} • {{ r.participant_phone }} • {{ r.participant_age_group }}</p>
+            <p class="text-berry/75">Kelas: <a href="/admin/classes/{{ r.session_id }}" class="underline font-semibold">{{ r.session.title if r.session else '-' }}</a></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="{{ item.reminder_wa }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold">Tagih / Cek via WA</a>
+            <form method="post" action="/admin/classes/registrations/{{ r.id }}/confirm-payment">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <button class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Konfirmasi Lunas</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {{ render_pagination(reg_page, base_url) }}
+    {% endif %}
+
+    {% if moment_page %}
+      <form method="post" action="/admin/classes/moments/create" enctype="multipart/form-data" class="grid sm:grid-cols-5 gap-2 text-xs bg-cream p-4 rounded-2xl border border-blush">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="text" name="title" required placeholder="Judul momen" class="rounded-xl border border-rosepastel bg-white px-3 py-2" />
+        <input type="text" name="location" value="Situbondo, Jawa Timur" class="rounded-xl border border-rosepastel bg-white px-3 py-2" />
+        <input type="text" name="caption" required placeholder="Caption singkat" class="rounded-xl border border-rosepastel bg-white px-3 py-2" />
+        <input type="file" name="image_file" accept="image/jpeg,image/png,image/webp" required class="rounded-xl border border-rosepastel bg-white px-2 py-1.5" />
+        <button type="submit" class="rounded-xl bg-dusty hover:bg-berry text-white font-bold py-2">Upload Momen</button>
+      </form>
+      {{ render_pagination(moment_page, base_url) }}
+      <div class="grid sm:grid-cols-4 gap-4">
+        {% for m in moment_page.items %}
+        <div class="rounded-2xl border border-blush overflow-hidden bg-cream">
+          <img src="{{ m.image_url }}" alt="{{ m.title }}" class="w-full h-36 object-cover" />
+          <div class="p-3 flex items-center justify-between gap-2">
+            <p class="text-xs font-bold text-berry truncate">{{ m.title }}</p>
+            <form method="post" action="/admin/classes/moments/{{ m.id }}/delete">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <button class="text-[11px] font-bold text-rose-600 hover:underline">Hapus</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {{ render_pagination(moment_page, base_url) }}
+    {% endif %}
+  </div>
+
+  <!-- Create Class Modal -->
+  <div x-show="newClassOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-berrydark/50">
+    <div @click.outside="newClassOpen = false" class="w-full max-w-lg bg-white rounded-3xl border border-rosepastel p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif text-xl font-bold text-berry">Buat Jadwal Pop-Up Class</h3>
+        <button type="button" @click="newClassOpen = false" class="p-1.5 rounded-xl bg-blush text-berry"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form method="post" action="/admin/classes/sessions/create" enctype="multipart/form-data" class="space-y-3 text-xs">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="text" name="title" required placeholder="Judul Kelas" class="w-full rounded-xl border border-rosepastel px-3 py-2" />
+        <input type="text" name="theme_craft" required placeholder="Tema Craft (mis: Bando / Ganci)" class="w-full rounded-xl border border-rosepastel px-3 py-2" />
+        <div class="grid grid-cols-3 gap-2">
+          <input type="date" name="session_date" required class="rounded-xl border border-rosepastel px-3 py-2" />
+          <input type="text" name="start_time" value="15:00" placeholder="15:00" class="rounded-xl border border-rosepastel px-3 py-2" />
+          <select name="status" class="rounded-xl border border-rosepastel px-2 py-2">
+            <option value="OPEN">Terbitkan (OPEN)</option>
+            <option value="DRAFT">Simpan Draft</option>
+          </select>
+        </div>
+        <input type="text" name="venue_name" required placeholder="Lokasi / Kafe (mis: Duabelas Space, Situbondo)" class="w-full rounded-xl border border-rosepastel px-3 py-2" />
+        <div class="grid grid-cols-3 gap-2">
+          <select name="audience_type" class="rounded-xl border border-rosepastel px-2 py-2">
+            <option value="kids">Anak (maks. 20)</option>
+            <option value="adult">Dewasa (8–12)</option>
+            <option value="mixed" selected>Campur</option>
+          </select>
+          <input type="number" name="max_participants" value="16" min="1" max="50" class="rounded-xl border border-rosepastel px-3 py-2" />
+          <input type="number" name="price" value="40000" min="0" class="rounded-xl border border-rosepastel px-3 py-2" />
+        </div>
+        <textarea name="description" rows="2" required placeholder="Deskripsi kelas..." class="w-full rounded-xl border border-rosepastel px-3 py-2"></textarea>
+        <textarea name="benefits" rows="3" required class="w-full rounded-xl border border-rosepastel px-3 py-2">Kawat bulu & alat lengkap&#10;Panduan langkah demi langkah&#10;Hasil karya dibawa pulang</textarea>
+        <div>
+          <label class="block font-bold text-berry mb-1">Foto Sampul (opsional)</label>
+          <input type="file" name="cover_file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-xl border border-rosepastel px-2 py-1.5" />
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-dusty hover:bg-berry text-white font-bold py-2.5">Simpan Jadwal Kelas</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

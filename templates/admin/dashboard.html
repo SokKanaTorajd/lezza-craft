@@ -1,0 +1,46 @@
+{% extends "admin/_layout.html" %}
+
+{% block admin_body %}
+<!-- Actionable To-Do -->
+<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+  {% for t in todo %}
+  <a href="{{ t.href }}" class="bg-white hover:bg-blush/35 rounded-2xl p-4 border border-rosepastel/70 flex items-center justify-between gap-3 transition">
+    <span class="text-xs font-bold text-berry">{{ t.label }}</span>
+    <span class="px-3 py-1 rounded-full text-xs font-extrabold {{ 'bg-amber-100 text-amber-800' if t.value > 0 else 'bg-emerald-100 text-emerald-700' }}">
+      {{ t.value }}
+    </span>
+  </a>
+  {% endfor %}
+</div>
+
+<!-- 14-Day Trends -->
+<div class="grid lg:grid-cols-2 gap-6">
+  {% for chart_title, link_href, link_label, series, bar_from in [
+    ('Tren Pendaftaran Pop-Up Class (14 Hari)', '/admin/classes', 'Kelola Kelas →', reg_trend, 'from-dusty'),
+    ('Tren Pesanan Produk (14 Hari)', '/admin/orders', 'Kelola Pesanan →', order_trend, 'from-berry'),
+  ] %}
+  <div class="bg-white rounded-3xl border border-rosepastel/70 p-6 space-y-4">
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="font-serif text-lg font-bold text-berry">{{ chart_title }}</h2>
+      <a href="{{ link_href }}" class="text-xs font-bold text-dusty hover:underline shrink-0">{{ link_label }}</a>
+    </div>
+    <div class="overflow-x-auto pb-2">
+      <div class="grid grid-cols-[repeat(14,minmax(22px,1fr))] gap-1.5 items-end pt-3 min-w-[360px]">
+        {% for bar in series %}
+        <div class="flex flex-col items-center gap-1" title="{{ bar.label }}: {{ bar.count }}">
+          <span class="text-[10px] font-bold text-berry/75 h-4 leading-4">{{ bar.count if bar.count > 0 else '' }}</span>
+          <div class="w-full h-28 flex items-end bg-cream/60 rounded-t-lg px-0.5">
+            <div
+              class="w-full rounded-t-md bg-gradient-to-t {{ bar_from }} to-rosepastel transition-all"
+              style="height: {{ [bar.pct, 12] | max if bar.count > 0 else 4 }}%"
+            ></div>
+          </div>
+          <span class="text-[9px] font-semibold text-berry/60 whitespace-nowrap pt-1">{{ bar.label }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

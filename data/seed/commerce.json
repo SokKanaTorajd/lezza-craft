@@ -1,0 +1,174 @@
+{
+  "bank_accounts": [
+    {
+      "bank_name": "BRI",
+      "account_number": "002201034195534",
+      "holder_name": "Cinantya Sitaresmi",
+      "is_active": true
+    },
+    {
+      "bank_name": "BCA",
+      "account_number": "1840928371",
+      "holder_name": "Cinantya Sitaresmi",
+      "is_active": false
+    }
+  ],
+  "whatsapp_contacts": [
+    {
+      "label": "CS Utama Lezza Craft",
+      "number": "6287835215265",
+      "is_active": true
+    },
+    {
+      "label": "CS Cadangan / Event",
+      "number": "6285161480201",
+      "is_active": false
+    }
+  ],
+  "customers": [
+    {"name": "Nadia Rahmawati", "phone": "081234567801", "last_address": "Jl. Ahmad Yani No. 18, Situbondo", "notes": "Suka warna pastel pink & lilac"},
+    {"name": "Ayu Lestari", "phone": "081234567802", "last_address": "Perum Panji Permai Blok B4, Situbondo", "notes": "Sering pesan untuk kado wisuda"},
+    {"name": "Bunda Rafi (Dina)", "phone": "081234567803", "last_address": "Jl. Basuki Rahmat, Situbondo", "notes": "Peserta loyal Kids Class"},
+    {"name": "Siti Maulida", "phone": "081234567804", "last_address": "Kec. Asembagus, Situbondo", "notes": null},
+    {"name": "Rizka Amelia", "phone": "081234567805", "last_address": "Jl. Diponegoro, Situbondo", "notes": "Repeat buyer gantungan kunci"},
+    {"name": "Bunda Zia (Laras)", "phone": "081234567806", "last_address": "Perum Graha Nirwana, Situbondo", "notes": null},
+    {"name": "Putri Maharani", "phone": "081234567807", "last_address": "Jl. Argopuro, Situbondo", "notes": null},
+    {"name": "Dewi Kartika", "phone": "081234567808", "last_address": "Besuki, Situbondo", "notes": "Pernah pesan souvenir acara"},
+    {"name": "Tania Kusuma", "phone": "081234567809", "last_address": "Jl. PB Sudirman, Situbondo", "notes": null},
+    {"name": "Fani Octavia", "phone": "081234567810", "last_address": "Kec. Panarukan, Situbondo", "notes": null},
+    {"name": "Maya Safitri", "phone": "081234567811", "last_address": "Jl. Pemuda, Situbondo", "notes": null},
+    {"name": "Hana Nabila", "phone": "081234567812", "last_address": "Banyuwangi (Ekspedisi)", "notes": null},
+    {"name": "Clara Wijaya", "phone": "081234567813", "last_address": "Jl. WR Supratman, Situbondo", "notes": null},
+    {"name": "Rina Puspita", "phone": "081234567814", "last_address": "Bondowoso", "notes": null}
+  ],
+  "promos": [
+    {
+      "code": "LEZZA10",
+      "title": "Diskon 10% Pelanggan Baru (Semua Produk & Kelas)",
+      "scope": "GLOBAL",
+      "discount_type": "PERCENT",
+      "discount_value": 10,
+      "min_order_amount": 40000,
+      "max_discount_amount": 15000,
+      "usage_limit": 100,
+      "used_count": 4,
+      "starts_offset": -30,
+      "ends_offset": 60,
+      "is_active": true
+    },
+    {
+      "code": "BUKET15K",
+      "title": "Potongan Rp 15.000 Khusus Buket & Hampers",
+      "scope": "PRODUCTS",
+      "target_slugs": ["keranjang-bunga-pastel-mini", "buket-wisuda-kawat-bulu", "paket-hampers-charm-duo"],
+      "discount_type": "FIXED",
+      "discount_value": 15000,
+      "min_order_amount": 60000,
+      "max_discount_amount": null,
+      "usage_limit": 30,
+      "used_count": 2,
+      "starts_offset": -15,
+      "ends_offset": 45,
+      "is_active": true
+    },
+    {
+      "code": "KELASSORE5K",
+      "title": "Hemat Rp 5.000 Daftar Pop-Up Class Terpilih",
+      "scope": "CLASSES",
+      "target_slugs": ["sweet-charm-sore-ini", "kids-class-bando-desember", "family-craft-day"],
+      "discount_type": "FIXED",
+      "discount_value": 5000,
+      "min_order_amount": 40000,
+      "max_discount_amount": null,
+      "usage_limit": 40,
+      "used_count": 3,
+      "starts_offset": -10,
+      "ends_offset": 30,
+      "is_active": true
+    },
+    {
+      "code": "LIBURAN20",
+      "title": "Promo Libur Sekolah 20% (Terjadwal)",
+      "scope": "GLOBAL",
+      "discount_type": "PERCENT",
+      "discount_value": 20,
+      "min_order_amount": 50000,
+      "max_discount_amount": 25000,
+      "usage_limit": 50,
+      "used_count": 0,
+      "starts_offset": 10,
+      "ends_offset": 40,
+      "is_active": true
+    },
+    {
+      "code": "GRANDOPEN25",
+      "title": "Promo Pembukaan (Sudah Berakhir)",
+      "scope": "GLOBAL",
+      "discount_type": "PERCENT",
+      "discount_value": 25,
+      "min_order_amount": 40000,
+      "max_discount_amount": 20000,
+      "usage_limit": 20,
+      "used_count": 18,
+      "starts_offset": -90,
+      "ends_offset": -15,
+      "is_active": true
+    },
+    {
+      "code": "SOUVENIR10",
+      "title": "Diskon Souvenir Acara (Nonaktif)",
+      "scope": "PRODUCTS",
+      "target_slugs": ["charm-souvenir-acara"],
+      "discount_type": "PERCENT",
+      "discount_value": 10,
+      "min_order_amount": 200000,
+      "max_discount_amount": 100000,
+      "usage_limit": 10,
+      "used_count": 1,
+      "starts_offset": -40,
+      "ends_offset": 30,
+      "is_active": false
+    }
+  ],
+  "orders": [
+    {"code": "LZC-8A2K1M", "phone": "081234567801", "days_ago": 1, "delivery": "AMBIL_SENDIRI", "pay_opt": "LUNAS", "pay_status": "MENUNGGU_BAYAR", "prod_status": "MENUNGGU_KONFIRMASI", "promo": "LEZZA10", "notes": "Request pita warna baby pink", "items": [{"slug": "pita-coquette-pink-charm", "qty": 2}]},
+    {"code": "LZC-7B4N2P", "phone": "081234567802", "days_ago": 2, "delivery": "KURIR_SITUBONDO", "pay_opt": "DP_50", "pay_status": "DP_50", "prod_status": "ANTRIAN_CRAFT", "promo": "BUKET15K", "notes": "Untuk wisuda hari Sabtu", "items": [{"slug": "buket-wisuda-kawat-bulu", "qty": 1}]},
+    {"code": "LZC-5C9Q3R", "phone": "081234567805", "days_ago": 3, "delivery": "AMBIL_SENDIRI", "pay_opt": "LUNAS", "pay_status": "LUNAS", "prod_status": "PROSES_CRAFT", "promo": null, "notes": null, "items": [{"slug": "daisy-pink-bell-keychain", "qty": 1}, {"slug": "cupcake-cherry-fluffy-charm", "qty": 1}]},
+    {"code": "LZC-4D6T8V", "phone": "081234567807", "days_ago": 5, "delivery": "KURIR_SITUBONDO", "pay_opt": "LUNAS", "pay_status": "LUNAS", "prod_status": "PACKING_QC", "promo": null, "notes": "Tambah kartu ucapan selamat ulang tahun", "items": [{"slug": "keranjang-bunga-pastel-mini", "qty": 1}, {"slug": "cermin-mini-bag-charm-pink", "qty": 1}]},
+    {"code": "LZC-3E7W2X", "phone": "081234567808", "days_ago": 6, "delivery": "AMBIL_SENDIRI", "pay_opt": "DP_50", "pay_status": "DP_50", "prod_status": "SIAP_KIRIM", "promo": null, "notes": "Ambil jam 4 sore", "items": [{"slug": "bando-rusa-festive-handmade", "qty": 2}]},
+    {"code": "LZC-9F1Y4Z", "phone": "081234567812", "days_ago": 9, "delivery": "EKSPEDISI", "pay_opt": "LUNAS", "pay_status": "LUNAS", "prod_status": "SELESAI", "promo": "LEZZA10", "notes": "Packing bubble wrap tebal ya Kak", "items": [{"slug": "paket-hampers-charm-duo", "qty": 1}, {"slug": "pretzel-senyum-charm", "qty": 1}]},
+    {"code": "LZC-2G5M6N", "phone": "081234567801", "days_ago": 14, "delivery": "AMBIL_SENDIRI", "pay_opt": "LUNAS", "pay_status": "LUNAS", "prod_status": "SELESAI", "promo": null, "notes": null, "items": [{"slug": "poodle-gemoy-charm", "qty": 1}, {"slug": "twin-sakura-blossom-charm", "qty": 1}]},
+    {"code": "LZC-6H8P9Q", "phone": "081234567809", "days_ago": 18, "delivery": "KURIR_SITUBONDO", "pay_opt": "LUNAS", "pay_status": "LUNAS", "prod_status": "SELESAI", "promo": null, "notes": null, "items": [{"slug": "kura-kura-mini-kawat-bulu", "qty": 2}]},
+    {"code": "LZC-1J3R5S", "phone": "081234567810", "days_ago": 21, "delivery": "AMBIL_SENDIRI", "pay_opt": "LUNAS", "pay_status": "REFUNDED", "prod_status": "DIBATALKAN", "promo": null, "notes": "Salah pilih tanggal acara", "cancel_reason": "Pembeli salah jadwal acara, dana direfund penuh.", "items": [{"slug": "sweet-cake-slice-gift-charm", "qty": 1}]},
+    {"code": "LZC-4K7T2U", "phone": "081234567811", "days_ago": 25, "delivery": "AMBIL_SENDIRI", "pay_opt": "DP_50", "pay_status": "DP_HANGUS", "prod_status": "DIBATALKAN", "promo": null, "notes": null, "cancel_reason": "Dibatalkan mendadak setelah bahan custom selesai dirangkai.", "items": [{"slug": "buket-mini-sakura-pink", "qty": 1}]},
+    {"code": "LZC-8L2V4W", "phone": "081234567814", "days_ago": 35, "delivery": "EKSPEDISI", "pay_opt": "LUNAS", "pay_status": "LUNAS", "prod_status": "SELESAI", "promo": "BUKET15K", "notes": "Kirim J&T ke Bondowoso", "items": [{"slug": "buket-wisuda-kawat-bulu", "qty": 1}, {"slug": "pita-coquette-pink-charm", "qty": 1}]},
+    {"code": "LZC-3M9X7Y", "phone": "081234567802", "days_ago": 42, "delivery": "AMBIL_SENDIRI", "pay_opt": "LUNAS", "pay_status": "LUNAS", "prod_status": "SELESAI", "promo": null, "notes": null, "items": [{"slug": "bando-daisy-pastel", "qty": 2}]},
+    {"code": "LZC-5N4Z8A", "phone": "081234567808", "days_ago": 55, "delivery": "KURIR_SITUBONDO", "pay_opt": "LUNAS", "pay_status": "LUNAS", "prod_status": "SELESAI", "promo": null, "notes": "Souvenir pengajian keluarga", "items": [{"slug": "charm-souvenir-acara", "qty": 20}]},
+    {"code": "LZC-7P6B3C", "phone": "081234567813", "days_ago": 2, "delivery": "AMBIL_SENDIRI", "pay_opt": "DP_50", "pay_status": "MENUNGGU_BAYAR", "prod_status": "MENUNGGU_KONFIRMASI", "promo": null, "notes": "Konfirmasi via WA setelah pulang kerja", "items": [{"slug": "karakter-hijau-berhias-mutiara", "qty": 1}, {"slug": "cermin-mini-bag-charm-pink", "qty": 1}]},
+    {"code": "LZC-9Q1D5E", "phone": "081234567804", "days_ago": 65, "delivery": "AMBIL_SENDIRI", "pay_opt": "LUNAS", "pay_status": "LUNAS", "prod_status": "SELESAI", "promo": null, "notes": null, "items": [{"slug": "daisy-pink-bell-keychain", "qty": 3}]}
+  ],
+  "collaborations": [
+    {"code": "CLB-KAFE01", "contact": "Raka Pratama", "org": "Kopi Sore Situbondo", "phone": "081345678901", "type": "Kafe / Coffee Shop", "pax": 15, "day_offset": 12, "slot": "SORE", "loc": "Situbondo Kota", "status": "BARU", "msg": "Kami ingin mengadakan Pop-Up Class kawat bulu akhir pekan sore di teras kafe kami."},
+    {"code": "CLB-KOMU02", "contact": "Sinta Dewi", "org": "Komunitas Baca Situbondo", "phone": "081345678902", "type": "Komunitas & Event", "pax": 20, "day_offset": 18, "slot": "PAGI", "loc": "Alun-Alun Situbondo", "status": "BARU", "msg": "Ingin mengisi pojok kreatif anak pada acara literasi minggu pagi."},
+    {"code": "CLB-PRIV03", "contact": "Mama Kenzo", "org": "Ulang Tahun Kenzo ke-7", "phone": "081345678903", "type": "Private Workshop", "pax": 18, "day_offset": 21, "slot": "SORE", "loc": "Duabelas Space, Situbondo", "status": "DIHUBUNGI", "msg": "Rencana bikin aktivitas membuat charm kura-kura untuk tamu ulang tahun anak."},
+    {"code": "CLB-SOUV04", "contact": "Bagus Santoso", "org": "Bank Daerah Cab. Situbondo", "phone": "081345678904", "type": "Souvenir / Brand", "pax": 50, "day_offset": 25, "slot": "SIANG", "loc": "Kantor Cabang Situbondo", "status": "DISETUJUI", "msg": "Pesan 50 pcs charm custom warna korporat untuk bingkisan nasabah."},
+    {"code": "CLB-KAFE05", "contact": "Maya Putri", "org": "Duabelas Working Space", "phone": "081345678905", "type": "Kafe / Coffee Shop", "pax": 16, "day_offset": -14, "slot": "SORE", "loc": "Duabelas Space, Situbondo", "status": "SELESAI", "msg": "Kolaborasi bulanan Pop-Up Class Fluffy Keychain bersama Sekala."},
+    {"code": "CLB-PRIV06", "contact": "Niken Ayu", "org": "Bridal Shower Tika", "phone": "081345678906", "type": "Private Workshop", "pax": 10, "day_offset": -30, "slot": "SIANG", "loc": "Rumah Kafe Panji", "status": "SELESAI", "msg": "Private craft membuat mini bouquet untuk sahabat pengantin."},
+    {"code": "CLB-KOMU07", "contact": "Arif Hidayat", "org": "Bazar UMKM Panarukan", "phone": "081345678907", "type": "Komunitas & Event", "pax": 30, "day_offset": 8, "slot": "PAGI", "loc": "Pelabuhan Panarukan", "status": "DIHUBUNGI", "msg": "Menawarkan booth workshop mini saat bazar UMKM pagi."},
+    {"code": "CLB-BRND08", "contact": "Lina Permata", "org": "Toko Kosmetik Cantik", "phone": "081345678908", "type": "Souvenir / Brand", "pax": 25, "day_offset": -45, "slot": "SORE", "loc": "Situbondo", "status": "DITOLAK", "msg": "Jadwal berbenturan dengan acara lain di tanggal yang sama."}
+  ],
+  "reviews": [
+    {"name": "Nadia Rahmawati", "loc": "Situbondo", "ctx": "Pop-Up Class", "item": "Fluffy Keychain", "ref": null, "rating": 5, "comment": "Ikut Pop-Up Class bareng keponakan seru banget! Kakaknya sabar ngajarin dari nol, bahan lengkap, pulang bawa ganci lucu.", "approved": true, "featured": true, "verified": true, "days_ago": 15},
+    {"name": "Ayu Lestari", "loc": "Situbondo", "ctx": "Produk Kawat Bulu", "item": "Keranjang Bunga Pastel Mini", "ref": "LZC-7B4N2P", "rating": 5, "comment": "Pesan keranjang bunga & buket buat kado wisuda temen. Aslinya gemes banget, rapi, dan pengemasannya aman!", "approved": true, "featured": true, "verified": true, "days_ago": 12},
+    {"name": "Bunda Rafi", "loc": "Panji, Situbondo", "ctx": "Pop-Up Class", "item": "Kids Creative Class: Bando", "ref": null, "rating": 5, "comment": "Anakku seneng banget bikin bando kawat bulu! Bisa pilih bayar transfer atau langsung di lokasi juga fleksibel.", "approved": true, "featured": true, "verified": true, "days_ago": 10},
+    {"name": "Rizka Amelia", "loc": "Situbondo", "ctx": "Produk Kawat Bulu", "item": "Daisy Pink Bell Keychain", "ref": "LZC-5C9Q3R", "rating": 5, "comment": "Loncengnya bunyi gemes di tas, warnanya soft banget sesuai foto. Pasti repeat order lagi!", "approved": true, "featured": true, "verified": false, "days_ago": 8},
+    {"name": "Hana Nabila", "loc": "Banyuwangi", "ctx": "Produk Kawat Bulu", "item": "Paket Hampers Charm Duo", "ref": "LZC-9F1Y4Z", "rating": 5, "comment": "Kirim ke Banyuwangi aman banget, box-nya rapi dan wangi. Sahabatku langsung jatuh cinta sama charm poodle-nya.", "approved": true, "featured": true, "verified": true, "days_ago": 7},
+    {"name": "Dewi Kartika", "loc": "Besuki", "ctx": "Produk Kawat Bulu", "item": "Charm Souvenir Acara", "ref": "LZC-5N4Z8A", "rating": 5, "comment": "Pesan 20 pcs untuk souvenir acara keluarga, semuanya rapi dan selesai tepat waktu!", "approved": true, "featured": false, "verified": true, "days_ago": 6},
+    {"name": "Tania Kusuma", "loc": "Situbondo", "ctx": "Pop-Up Class", "item": "Coquette Bow Workshop", "ref": null, "rating": 5, "comment": "Suasananya intimate dan bikin rileks. Baru pertama kali pegang kawat bulu langsung jadi pita cantik.", "approved": true, "featured": true, "verified": false, "days_ago": 5},
+    {"name": "Clara Wijaya", "loc": "Situbondo", "ctx": "Produk Kawat Bulu", "item": "Cermin Mini Bag Charm Pink", "ref": null, "rating": 4, "comment": "Cerminnya kepakai banget di tas kuliah! Warnanya manis dan kepangannya kuat.", "approved": true, "featured": false, "verified": false, "days_ago": 4},
+    {"name": "Bunda Zia", "loc": "Situbondo", "ctx": "Pop-Up Class", "item": "Mini Bouquet Class", "ref": null, "rating": 5, "comment": "Anakku betah 2 jam penuh tanpa pegang HP, fokus merangkai bunga sendiri.", "approved": true, "featured": false, "verified": true, "days_ago": 3},
+    {"name": "Putri Maharani", "loc": "Situbondo", "ctx": "Produk Kawat Bulu", "item": "Pita Coquette Pink Charm", "ref": null, "rating": 5, "comment": "Lucu banget buat digantung di tas rajutku, mutiaranya bikin kelihatan mewah!", "approved": false, "featured": false, "verified": false, "days_ago": 1},
+    {"name": "Fani Octavia", "loc": "Panarukan", "ctx": "Pop-Up Class", "item": "Fluffy Keychain", "ref": null, "rating": 4, "comment": "Seru banget kelasnya, semoga bulan depan ada tema gantungan tas buah-buahan ya Kak!", "approved": false, "featured": false, "verified": false, "days_ago": 1},
+    {"name": "Maya Safitri", "loc": "Situbondo", "ctx": "Produk Kawat Bulu", "item": "Cupcake Cherry Fluffy Charm", "ref": null, "rating": 5, "comment": "Bulu cupcake-nya halus banget dan cerinya gemoy!", "approved": false, "featured": false, "verified": false, "days_ago": 0}
+  ]
+}

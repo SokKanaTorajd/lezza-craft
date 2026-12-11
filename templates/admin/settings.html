@@ -1,0 +1,130 @@
+{% extends "admin/_layout.html" %}
+
+{% block admin_body %}
+<div x-data="{ editBank: null }" class="grid lg:grid-cols-12 gap-6">
+  <!-- Rekening Bank -->
+  <div class="lg:col-span-6 bg-white rounded-3xl border border-rosepastel/70 p-6 space-y-4">
+    <div>
+      <h2 class="font-serif text-xl font-bold text-berry">Manajemen Rekening Bank</h2>
+      <p class="text-xs text-berry/65">Hanya 1 rekening yang <strong>Aktif</strong> ditampilkan kepada pelanggan saat checkout dan kartu peserta.</p>
+    </div>
+
+    <div class="space-y-2.5 text-xs">
+      {% for b in banks %}
+      <div class="rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 {{ 'border-emerald-300 bg-emerald-50/40' if b.is_active else 'border-blush bg-cream/60' }}">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-sm text-berry">{{ b.bank_name }} — {{ b.account_number }}</span>
+            {% if b.is_active %}<span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">AKTIF</span>{% endif %}
+          </div>
+          <p class="text-berry/75 font-semibold">a.n. {{ b.holder_name }}</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          {% if not b.is_active %}
+          <form method="post" action="/admin/settings/banks/{{ b.id }}/activate">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <button class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">Pakai</button>
+          </form>
+          {% endif %}
+          <button type="button"
+            @click="editBank = { id: {{ b.id }}, bank_name: {{ b.bank_name | tojson }}, account_number: {{ b.account_number | tojson }}, holder_name: {{ b.holder_name | tojson }} }"
+            class="px-2.5 py-1.5 rounded-xl bg-white border border-rosepastel text-berry font-bold">Edit</button>
+          <form method="post" action="/admin/settings/banks/{{ b.id }}/delete" onsubmit="return confirm('Hapus rekening bank ini?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <button class="px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold">Hapus</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Form Tambah Rekening -->
+    <form method="post" action="/admin/settings/banks/create" class="pt-3 border-t border-blush space-y-2.5 text-xs">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <p class="font-bold text-berry">Tambah Rekening Baru</p>
+      <div class="grid grid-cols-2 gap-2">
+        <input type="text" name="bank_name" required placeholder="Nama Bank (BRI/BCA)" class="rounded-xl border border-rosepastel px-3 py-2" />
+        <input type="text" name="account_number" required placeholder="Nomor Rekening" class="rounded-xl border border-rosepastel px-3 py-2" />
+      </div>
+      <input type="text" name="holder_name" required placeholder="Nama Pemilik Rekening" class="w-full rounded-xl border border-rosepastel px-3 py-2" />
+      <label class="flex items-center gap-2 font-semibold text-berry"><input type="checkbox" name="make_active" value="1" /> Langsung jadikan rekening aktif</label>
+      <button type="submit" class="w-full rounded-xl bg-dusty text-white font-bold py-2.5">Simpan Rekening</button>
+    </form>
+  </div>
+
+  <!-- WhatsApp CS + Ganti PIN -->
+  <div class="lg:col-span-6 space-y-6">
+    <div class="bg-white rounded-3xl border border-rosepastel/70 p-6 space-y-4">
+      <div>
+        <h2 class="font-serif text-xl font-bold text-berry">Nomor WhatsApp Customer Service</h2>
+        <p class="text-xs text-berry/65">Website menggunakan <strong>1 nomor WhatsApp utama</strong> yang berstatus Aktif untuk seluruh tombol chat & pemesanan.</p>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        {% for w in wa_contacts %}
+        <div class="rounded-2xl border p-3.5 flex items-center justify-between gap-2 {{ 'border-emerald-300 bg-emerald-50/40' if w.is_active else 'border-blush bg-cream/60' }}">
+          <div>
+            <p class="font-extrabold text-berry">{{ w.label }} {% if w.is_active %}<span class="ml-1 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px]">AKTIF</span>{% endif %}</p>
+            <p class="text-berry/75">+{{ w.number }}</p>
+          </div>
+          <div class="flex gap-1.5">
+            {% if not w.is_active %}
+            <form method="post" action="/admin/settings/wa/{{ w.id }}/activate">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <button class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">Aktifkan</button>
+            </form>
+            {% endif %}
+            <form method="post" action="/admin/settings/wa/{{ w.id }}/delete" onsubmit="return confirm('Hapus nomor WhatsApp ini?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <button class="px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold">Hapus</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <form method="post" action="/admin/settings/wa/create" class="pt-3 border-t border-blush space-y-2.5 text-xs">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <p class="font-bold text-berry">Tambah Nomor WhatsApp CS</p>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" name="label" required placeholder="Label (mis: Admin Utama)" class="rounded-xl border border-rosepastel px-3 py-2" />
+          <input type="tel" name="number" required placeholder="08xxxxxxxxxx / 628..." class="rounded-xl border border-rosepastel px-3 py-2" />
+        </div>
+        <label class="flex items-center gap-2 font-semibold text-berry"><input type="checkbox" name="make_active" value="1" /> Langsung jadikan nomor aktif</label>
+        <button type="submit" class="w-full rounded-xl bg-dusty text-white font-bold py-2.5">Simpan Nomor WA</button>
+      </form>
+    </div>
+
+    <!-- Ganti PIN -->
+    <div class="bg-white rounded-3xl border border-rosepastel/70 p-6 space-y-3">
+      <h2 class="font-serif text-xl font-bold text-berry">Ganti PIN Admin</h2>
+      <form method="post" action="/admin/settings/pin" class="space-y-2.5 text-xs">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="password" name="current_pin" required placeholder="PIN Saat Ini" class="w-full rounded-xl border border-rosepastel px-3 py-2.5" />
+        <div class="grid grid-cols-2 gap-2">
+          <input type="password" name="new_pin" required minlength="4" placeholder="PIN Baru (min. 4)" class="rounded-xl border border-rosepastel px-3 py-2.5" />
+          <input type="password" name="confirm_pin" required minlength="4" placeholder="Konfirmasi PIN" class="rounded-xl border border-rosepastel px-3 py-2.5" />
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5">Perbarui PIN Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Bank Modal -->
+  <div x-show="editBank !== null" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-berrydark/50">
+    <div @click.outside="editBank = null" class="w-full max-w-sm bg-white rounded-3xl border border-rosepastel p-6 shadow-2xl space-y-3">
+      <h3 class="font-serif text-lg font-bold text-berry">Edit Rekening Bank</h3>
+      <form :action="'/admin/settings/banks/' + (editBank ? editBank.id : 0) + '/update'" method="post" class="space-y-2.5 text-xs">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="text" name="bank_name" :value="editBank ? editBank.bank_name : ''" required class="w-full rounded-xl border border-rosepastel px-3 py-2" />
+        <input type="text" name="account_number" :value="editBank ? editBank.account_number : ''" required class="w-full rounded-xl border border-rosepastel px-3 py-2" />
+        <input type="text" name="holder_name" :value="editBank ? editBank.holder_name : ''" required class="w-full rounded-xl border border-rosepastel px-3 py-2" />
+        <div class="flex gap-2">
+          <button type="button" @click="editBank = null" class="flex-1 rounded-xl bg-gray-100 py-2 font-bold">Batal</button>
+          <button type="submit" class="flex-1 rounded-xl bg-dusty text-white py-2 font-bold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

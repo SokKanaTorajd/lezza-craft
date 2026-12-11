@@ -1,0 +1,128 @@
+{% extends "admin/_layout.html" %}
+
+{% block admin_body %}
+<div x-data="{ scope: 'GLOBAL' }" class="space-y-5">
+  <!-- Tabs -->
+  <div class="flex flex-wrap gap-1.5">
+    {% for tkey, tlabel in [
+      ('active', 'Promo Aktif'),
+      ('scheduled', 'Terjadwal'),
+      ('expired', 'Kedaluwarsa / Nonaktif'),
+    ] %}
+    <a href="/admin/promos?tab={{ tkey }}"
+      class="px-4 py-2 rounded-full text-xs font-bold transition {{ 'bg-dusty text-white shadow-sm' if active_tab == tkey else 'bg-white text-berry border border-rosepastel hover:bg-blush' }}">
+      {{ tlabel }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="grid lg:grid-cols-12 gap-6">
+    <!-- Promo List -->
+    <div class="lg:col-span-7 bg-white rounded-3xl border border-rosepastel/70 p-6 space-y-4">
+      <form method="get" action="/admin/promos" class="flex gap-2 text-xs">
+        <input type="hidden" name="tab" value="{{ active_tab }}" />
+        <input type="search" name="q" value="{{ q }}" placeholder="Cari kode atau judul promo..."
+          class="flex-1 rounded-2xl border border-rosepastel px-4 py-2 font-semibold" />
+        <button class="rounded-2xl bg-dusty text-white font-bold px-4">Cari</button>
+      </form>
+
+      {% if not promos %}
+      <p class="text-sm text-berry/65 py-8 text-center">Belum ada promo pada tab ini.</p>
+      {% else %}
+      <div class="space-y-3">
+        {% for item in promos %}
+        {% set pr = item.obj %}
+        {% set smeta = PROMO_STATUS_META.get(item.status, {}) %}
+        <div class="rounded-2xl border border-blush p-4 bg-cream/60 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm text-berry">{{ pr.code }}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ smeta.cls }}">{{ smeta.label }}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blush text-dusty">{{ PROMO_SCOPE_LABELS.get(pr.scope, pr.scope) }}</span>
+            </div>
+            <div class="flex gap-1.5">
+              <form method="post" action="/admin/promos/{{ pr.id }}/toggle">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <button class="px-2.5 py-1 rounded-lg text-[11px] font-bold {{ 'bg-amber-100 text-amber-800' if pr.is_active else 'bg-emerald-100 text-emerald-800' }}">
+                  {{ 'Nonaktifkan' if pr.is_active else 'Aktifkan' }}
+                </button>
+              </form>
+              <form method="post" action="/admin/promos/{{ pr.id }}/delete" onsubmit="return confirm('Hapus promo ini secara permanen?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <button class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold">Hapus</button>
+              </form>
+            </div>
+          </div>
+          <p class="text-xs font-semibold text-berry">{{ pr.title }}</p>
+          <p class="text-[11px] text-berry/75">
+            Diskon: <strong>{{ pr.discount_value }}{{ '%' if pr.discount_type == 'PERCENT' else ' IDR' }}</strong>
+            • Min. Transaksi: {{ pr.min_order_amount | idr }}
+            • Terpakai: {{ pr.used_count }}/{{ pr.usage_limit or '∞' }}
+            {% if pr.starts_on or pr.ends_on %} • Berlaku: {{ pr.starts_on or '…' }} s/d {{ pr.ends_on or '…' }}{% endif %}
+          </p>
+          {% if pr.scope == 'PRODUCTS' and pr.products %}
+          <p class="text-[11px] text-dusty font-semibold">Target Produk: {% for tp in pr.products %}{{ tp.name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+          {% elif pr.scope == 'CLASSES' and pr.sessions %}
+          <p class="text-[11px] text-dusty font-semibold">Target Kelas: {% for ts in pr.sessions %}{{ ts.title }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Create Scoped Promo -->
+    <div class="lg:col-span-5 bg-white rounded-3xl border border-rosepastel/70 p-6">
+      <h2 class="font-serif text-lg font-bold text-berry mb-3">Buat Kode Promo Baru</h2>
+      <form method="post" action="/admin/promos/create" class="space-y-3 text-xs">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="text" name="code" required placeholder="Kode (mis: SWEET15)" class="w-full rounded-xl border border-rosepastel px-3 py-2 uppercase font-bold" />
+        <input type="text" name="title" required placeholder="Judul Promo" class="w-full rounded-xl border border-rosepastel px-3 py-2" />
+
+        <div>
+          <label class="block font-bold text-berry mb-1">Berlaku Untuk</label>
+          <select name="scope" x-model="scope" class="w-full rounded-xl border border-rosepastel px-3 py-2 font-bold">
+            <option value="GLOBAL">Semua Produk & Kelas (Global)</option>
+            <option value="PRODUCTS">Produk Tertentu</option>
+            <option value="CLASSES">Pop-Up Class Tertentu</option>
+          </select>
+        </div>
+
+        <div x-show="scope === 'PRODUCTS'" x-cloak class="rounded-xl border border-rosepastel bg-cream p-3 max-h-40 overflow-y-auto space-y-1">
+          <p class="font-bold text-berry mb-1">Pilih Produk Target:</p>
+          {% for prod in products %}
+          <label class="flex items-center gap-2"><input type="checkbox" name="product_ids" value="{{ prod.id }}" /> <span>{{ prod.name }}</span></label>
+          {% endfor %}
+        </div>
+
+        <div x-show="scope === 'CLASSES'" x-cloak class="rounded-xl border border-rosepastel bg-cream p-3 max-h-40 overflow-y-auto space-y-1">
+          <p class="font-bold text-berry mb-1">Pilih Pop-Up Class Target:</p>
+          {% for ws in sessions %}
+          <label class="flex items-center gap-2"><input type="checkbox" name="session_ids" value="{{ ws.id }}" /> <span>{{ ws.title }} ({{ ws.session_date | id_date }})</span></label>
+          {% endfor %}
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <select name="discount_type" class="rounded-xl border border-rosepastel px-3 py-2">
+            <option value="PERCENT">Persen (%)</option>
+            <option value="FIXED">Nominal (Rp)</option>
+          </select>
+          <input type="number" name="discount_value" required min="1" placeholder="Nilai Diskon" class="rounded-xl border border-rosepastel px-3 py-2" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" name="min_order_amount" value="40000" min="0" placeholder="Min. Belanja" class="rounded-xl border border-rosepastel px-3 py-2" />
+          <input type="number" name="usage_limit" min="1" placeholder="Batas Kuota (opsional)" class="rounded-xl border border-rosepastel px-3 py-2" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block text-[11px] font-bold mb-0.5">Mulai (opsional)</label><input type="date" name="starts_on" class="w-full rounded-xl border border-rosepastel px-2.5 py-2" /></div>
+          <div><label class="block text-[11px] font-bold mb-0.5">Berakhir (opsional)</label><input type="date" name="ends_on" class="w-full rounded-xl border border-rosepastel px-2.5 py-2" /></div>
+        </div>
+
+        <button type="submit" class="w-full rounded-xl bg-dusty hover:bg-berry text-white font-bold py-2.5">Simpan Promo</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

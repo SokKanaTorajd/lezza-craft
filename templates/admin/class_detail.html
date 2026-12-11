@@ -1,0 +1,132 @@
+{% extends "admin/_layout.html" %}
+{% from "admin/_pagination.html" import render_pagination %}
+
+{% block admin_body %}
+<div x-data="{ cancelModal: { open: false, id: null, code: '', paid: 0 } }" class="space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <a href="/admin/classes" class="inline-flex items-center gap-1.5 text-xs font-bold text-dusty hover:underline">
+      ← Kembali ke Daftar Pop-Up Class
+    </a>
+
+    <!-- Session Status Selector -->
+    <form method="post" action="/admin/classes/{{ ws.id }}/status" class="flex items-center gap-2 text-xs">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <label class="font-bold text-berry">Status Kelas:</label>
+      <select name="status" class="rounded-xl border border-rosepastel bg-white px-3 py-1.5 font-bold">
+        {% for st in ['OPEN', 'DRAFT', 'SELESAI', 'DIBATALKAN'] %}
+        <option value="{{ st }}" {{ 'selected' if ws.status == st else '' }}>{{ st }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-dusty text-white font-bold">Simpan</button>
+    </form>
+  </div>
+
+  <!-- Info Ringkas Kelas -->
+  <div class="bg-white rounded-3xl border border-rosepastel/70 p-6 grid sm:grid-cols-4 gap-4 text-xs">
+    <div><p class="text-berry/60 font-bold">Jadwal</p><p class="font-extrabold text-berry mt-0.5">{{ ws.session_date | id_date }} • {{ ws.start_time }} WIB</p></div>
+    <div><p class="text-berry/60 font-bold">Lokasi</p><p class="font-extrabold text-berry mt-0.5">{{ ws.venue_name }}</p></div>
+    <div><p class="text-berry/60 font-bold">HTM / Kursi</p><p class="font-extrabold text-dusty mt-0.5">{{ ws.price | idr }}</p></div>
+    <div><p class="text-berry/60 font-bold">Okupansi</p><p class="font-extrabold text-emerald-700 mt-0.5">{{ booked }} / {{ ws.max_participants }} kursi</p></div>
+  </div>
+
+  <!-- Daftar Peserta -->
+  <div class="bg-white rounded-3xl border border-rosepastel/70 p-6 space-y-4">
+    <form method="get" action="/admin/classes/{{ ws.id }}" class="flex flex-wrap gap-2 text-xs">
+      <input type="search" name="q" value="{{ q }}" placeholder="Cari kode CLS-, nama peserta, atau no. WA..."
+        class="flex-1 min-w-[220px] rounded-2xl border border-rosepastel px-4 py-2.5 font-semibold" />
+      <button type="submit" class="rounded-2xl bg-dusty text-white font-bold px-5 py-2.5">Cari</button>
+    </form>
+
+    {% set base_url = '/admin/classes/' ~ ws.id ~ '?q=' ~ (q | urlencode) %}
+    {{ render_pagination(reg_page, base_url) }}
+
+    {% if not reg_page.items %}
+    <p class="text-sm text-berry/65 py-6 text-center">Belum ada peserta terdaftar pada kelas ini.</p>
+    {% else %}
+    <div class="space-y-3">
+      {% for item in reg_page.items %}
+      {% set r = item.obj %}
+      <div class="rounded-2xl border border-blush bg-cream/60 p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="space-y-1 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="/kelas/{{ r.reg_code }}" target="_blank" class="font-extrabold text-berry hover:underline">{{ r.reg_code }}</a>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ PAYMENT_STATUS_META.get(r.payment_status, {}).get('cls', '') }}">
+              {{ PAYMENT_STATUS_META.get(r.payment_status, {}).get('label', r.payment_status) }}
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ ATTENDANCE_STATUS_META.get(r.attendance_status, {}).get('cls', '') }}">
+              {{ ATTENDANCE_STATUS_META.get(r.attendance_status, {}).get('label', r.attendance_status) }}
+            </span>
+          </div>
+          <p class="font-bold text-berry">{{ r.participant_name }} ({{ r.seats }} kursi • {{ r.participant_age_group }}) • {{ r.participant_phone }}</p>
+          <p class="text-berry/75">Total HTM: <strong class="text-dusty">{{ r.total_amount | idr }}</strong>{% if r.promo_code %} • Promo {{ r.promo_code }}{% endif %}</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="{{ item.reminder_wa }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold">Cek Kehadiran WA</a>
+          {% if r.attendance_status not in ('DIBATALKAN', 'GANTI_JADWAL') %}
+            {% if r.payment_status != 'LUNAS' %}
+            <form method="post" action="/admin/classes/registrations/{{ r.id }}/confirm-payment">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <button class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Lunas</button>
+            </form>
+            {% endif %}
+            <form method="post" action="/admin/classes/registrations/{{ r.id }}/attendance">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <input type="hidden" name="status" value="HADIR" />
+              <button class="px-3 py-1.5 rounded-xl bg-dusty text-white text-xs font-bold">Hadir</button>
+            </form>
+            <form method="post" action="/admin/classes/registrations/{{ r.id }}/attendance">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <input type="hidden" name="status" value="TIDAK_HADIR" />
+              <button class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold">Absen</button>
+            </form>
+            {% if other_open_sessions %}
+            <form method="post" action="/admin/classes/registrations/{{ r.id }}/reschedule" class="flex items-center gap-1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <select name="target_session_id" class="rounded-xl border border-rosepastel bg-white text-[11px] px-2 py-1.5">
+                {% for os in other_open_sessions %}
+                <option value="{{ os.id }}">{{ os.session_date | id_date }} - {{ os.title[:20] }}</option>
+                {% endfor %}
+              </select>
+              <button class="px-2.5 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-bold">Pindah</button>
+            </form>
+            {% endif %}
+            <button type="button"
+              @click="cancelModal = { open: true, id: {{ r.id }}, code: {{ r.reg_code | tojson }}, paid: {{ r.paid_amount }} }"
+              class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">
+              Batal/Refund
+            </button>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {{ render_pagination(reg_page, base_url) }}
+  </div>
+
+  <!-- Cancel/Refund Modal -->
+  <div x-show="cancelModal.open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-berrydark/50">
+    <div @click.outside="cancelModal.open = false" class="w-full max-w-md bg-white rounded-3xl border-2 border-rose-200 p-6 shadow-2xl space-y-4">
+      <h3 class="font-serif text-xl font-bold text-rose-700">Batalkan Peserta <span x-text="cancelModal.code"></span>?</h3>
+      <p class="text-xs text-rose-800 bg-rose-50 p-3 rounded-xl">Kursi akan dikembalikan ke kuota kelas. Aksi ini tidak dapat di-undo.</p>
+      <form :action="'/admin/classes/registrations/' + cancelModal.id + '/cancel'" method="post" class="space-y-3 text-xs">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="text" name="reason" required minlength="3" placeholder="Alasan pembatalan..." class="w-full rounded-xl border border-rosepastel px-3 py-2" />
+        <div x-show="cancelModal.paid > 0">
+          <label class="block font-bold text-berry mb-1">Refund Dana</label>
+          <select name="do_refund" class="w-full rounded-xl border border-rosepastel px-3 py-2">
+            <option value="1">Ya, Refund Penuh</option>
+            <option value="0">Tidak Refund</option>
+          </select>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" @click="cancelModal.open = false" class="flex-1 rounded-xl bg-gray-100 py-2.5 font-bold">Tutup</button>
+          <button type="submit" class="flex-1 rounded-xl bg-rose-600 text-white py-2.5 font-bold">Konfirmasi Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

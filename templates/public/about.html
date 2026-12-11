@@ -1,0 +1,63 @@
+{% extends "public/_layout.html" %}
+{% block title %}Tentang Kami — {{ settings.BRAND_NAME }}{% endblock %}
+
+{% block page_body %}
+<section class="bg-gradient-to-b from-blush/60 to-cream py-14 sm:py-20">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-12">
+    <div class="text-center max-w-2xl mx-auto space-y-3">
+      <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-rosepastel text-xs font-extrabold text-dusty">
+        <i data-lucide="heart" class="w-3.5 h-3.5"></i> Kisah Lezza Craft
+      </span>
+      <h1 class="font-serif text-4xl sm:text-5xl font-bold text-berry">Tentang Kami</h1>
+      <p class="font-serif italic text-xl text-dusty">"{{ settings.BRAND_TAGLINE }}"</p>
+      <p class="text-sm sm:text-base text-berry/80">
+        Berawal dari kecintaan merangkai karya kecil yang penuh warna di {{ settings.BRAND_LOCATION }}, Lezza Craft bertumbuh menjadi rumah bagi kerajinan tangan kawat bulu dan ruang berkarya bersama.
+      </p>
+    </div>
+
+    <!-- Story Grid -->
+    <div class="grid md:grid-cols-2 gap-8 items-center bg-white rounded-3xl border border-rosepastel/70 p-6 sm:p-8 shadow-soft">
+      <div class="rounded-2xl overflow-hidden aspect-[4/3] bg-blush">
+        <img src="/static/images/brand/brand-craft-story.jpg" alt="Karya Kawat Bulu Lezza Craft" class="w-full h-full object-cover" />
+      </div>
+      <div class="space-y-4">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-dusty">Latar Belakang</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-berry">Lahir dari Meja Kecil Penuh Kawat Bulu</h2>
+        <p class="text-sm text-berry/80 leading-relaxed">
+          Lezza Craft dimulai dari eksperimen sederhana membuat gantungan kunci dan bunga mini untuk orang-orang terdekat. Ternyata, bentuknya yang lembut, warnanya yang manis, dan sifatnya yang tahan lama membuat banyak orang jatuh cinta — hingga lahirlah katalog produk custom dan kolaborasi Pop-Up Class pertama kami di Situbondo.
+        </p>
+      </div>
+    </div>
+
+    <!-- WHY & HOW -->
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-3xl border border-rosepastel/70 p-7 shadow-card space-y-3">
+        <span class="w-11 h-11 rounded-2xl bg-blush text-dusty inline-flex items-center justify-center">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </span>
+        <h3 class="font-serif text-2xl font-bold text-berry">Why — Mengapa Kami Berkarya</h3>
+        <p class="text-sm text-berry/80 leading-relaxed">
+          Di tengah rutinitas yang serba cepat, kami ingin menghadirkan <strong>momen jeda yang manis</strong>. Entah lewat buket bunga yang tak pernah layu untuk merayakan kelulusan sahabat, maupun dua jam berkreasi tanpa gawai di Pop-Up Class agar anak-anak dan dewasa bisa pulang dengan senyum bangga.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-rosepastel/70 p-7 shadow-card space-y-3">
+        <span class="w-11 h-11 rounded-2xl bg-blush text-dusty inline-flex items-center justify-center">
+          <i data-lucide="wand-2" class="w-5 h-5"></i>
+        </span>
+        <h3 class="font-serif text-2xl font-bold text-berry">How — Cara Kami Menciptakan Pengalaman</h3>
+        <ul class="text-sm text-berry/80 space-y-2 leading-relaxed">
+          <li><strong>1. Material Pilihan:</strong> Kawat bulu halus berbulu tebal dengan palet pastel dan warna cerah yang aman disentuh anak-anak.</li>
+          <li><strong>2. Handmade Satu per Satu:</strong> Setiap pesanan dirangkai teliti agar proporsi bunga, pita, dan karakter terlihat rapi.</li>
+          <li><strong>3. Workshop Ramah Pemula:</strong> Kami membawa seluruh kit dan alat ke kafe partner sehingga peserta cukup datang dan menikmati prosesnya.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="text-center flex flex-wrap justify-center gap-3 pt-2">
+      <a href="/products" class="rounded-full bg-dusty hover:bg-berry text-white font-bold px-6 py-3 text-sm shadow-soft transition">Jelajahi Katalog Produk</a>
+      <a href="/classes" class="rounded-full bg-white hover:bg-blush border border-rosepastel text-berry font-bold px-6 py-3 text-sm transition">Lihat Jadwal Pop-Up Class</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

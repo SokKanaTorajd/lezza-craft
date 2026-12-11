@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — {{ settings.BRAND_NAME }} Admin Panel{% endblock %}
+{% block floating_wa %}{% endblock %}
+
+{% block content %}
+<div x-data="{ sidebarOpen: true, customRange: {{ 'true' if period is defined and period.key == 'custom' else 'false' }} }" class="min-h-screen bg-cream flex font-ui">
+
+  <!-- Collapsible Left Sidebar -->
+  <aside
+    :class="sidebarOpen ? 'w-64' : 'w-20'"
+    class="bg-berry text-white flex flex-col transition-all duration-200 shrink-0 sticky top-0 h-screen z-30"
+  >
+    <div class="h-16 px-4 flex items-center justify-between border-b border-white/15">
+      <div x-show="sidebarOpen" class="overflow-hidden">
+        <p class="font-serif text-lg font-bold leading-tight truncate">{{ settings.BRAND_NAME }}</p>
+        <p class="text-[11px] text-rosepastel font-semibold truncate">Admin Panel</p>
+      </div>
+      <button type="button" @click="sidebarOpen = !sidebarOpen" class="p-2 rounded-xl hover:bg-white/10" title="Toggle Sidebar">
+        <i data-lucide="panel-left" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <nav class="flex-1 p-3 space-y-4 text-sm overflow-y-auto">
+      <div>
+        <p x-show="sidebarOpen" class="px-3 mb-1 text-[10px] font-extrabold uppercase tracking-wider text-rosepastel/75">Utama</p>
+        <div class="space-y-1">
+          {% for key, href, icon, label in [
+            ('dashboard', '/admin', 'layout-dashboard', 'Dashboard'),
+            ('orders', '/admin/orders', 'shopping-bag', 'Pesanan Produk'),
+            ('classes', '/admin/classes', 'palette', 'Pop-Up Class'),
+            ('collaborations', '/admin/collaborations', 'handshake', 'Kolaborasi'),
+          ] %}
+          <a href="{{ href }}"
+            class="flex items-center gap-3 px-3 py-2 rounded-2xl font-semibold transition {{ 'bg-white text-berry shadow-sm' if active_menu == key else 'text-white/85 hover:bg-white/10' }}">
+            <i data-lucide="{{ icon }}" class="w-4 h-4 shrink-0"></i>
+            <span x-show="sidebarOpen" class="truncate">{{ label }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div>
+        <p x-show="sidebarOpen" class="px-3 mb-1 text-[10px] font-extrabold uppercase tracking-wider text-rosepastel/75">Manajemen</p>
+        <div class="space-y-1">
+          {% for key, href, icon, label in [
+            ('products', '/admin/products', 'grid', 'Katalog Produk'),
+            ('promos', '/admin/promos', 'tag', 'Promo & Diskon'),
+            ('customers', '/admin/customers', 'users', 'Data Pelanggan'),
+            ('reviews', '/admin/reviews', 'star', 'Ulasan'),
+          ] %}
+          <a href="{{ href }}"
+            class="flex items-center gap-3 px-3 py-2 rounded-2xl font-semibold transition {{ 'bg-white text-berry shadow-sm' if active_menu == key else 'text-white/85 hover:bg-white/10' }}">
+            <i data-lucide="{{ icon }}" class="w-4 h-4 shrink-0"></i>
+            <span x-show="sidebarOpen" class="truncate">{{ label }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div>
+        <p x-show="sidebarOpen" class="px-3 mb-1 text-[10px] font-extrabold uppercase tracking-wider text-rosepastel/75">Sistem & Keamanan</p>
+        <div class="space-y-1">
+          {% for key, href, icon, label in [
+            ('settings', '/admin/settings', 'settings', 'Pengaturan'),
+            ('audit_logs', '/admin/audit-logs', 'shield-check', 'Log Aktivitas'),
+          ] %}
+          <a href="{{ href }}"
+            class="flex items-center gap-3 px-3 py-2 rounded-2xl font-semibold transition {{ 'bg-white text-berry shadow-sm' if active_menu == key else 'text-white/85 hover:bg-white/10' }}">
+            <i data-lucide="{{ icon }}" class="w-4 h-4 shrink-0"></i>
+            <span x-show="sidebarOpen" class="truncate">{{ label }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </nav>
+
+    <div class="p-3 border-t border-white/15 space-y-1.5">
+      <a href="/" target="_blank" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-rosepastel hover:bg-white/10">
+        <i data-lucide="external-link" class="w-4 h-4 shrink-0"></i>
+        <span x-show="sidebarOpen">Lihat Website</span>
+      </a>
+      <form method="post" action="/admin/logout">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button type="submit" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-white/80 hover:bg-rose-600/80 transition">
+          <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+          <span x-show="sidebarOpen">Keluar</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 min-w-0 p-5 sm:p-7 space-y-6">
+    <!-- Dynamic Header (NO bank info here) -->
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+      <div>
+        <h1 class="font-serif text-2xl sm:text-3xl font-bold text-berry">{{ page_title }}</h1>
+        <p class="text-xs text-berry/65 mt-0.5">{{ page_subtitle }}</p>
+      </div>
+
+      {% if show_period_filter %}
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          {% for pkey, plabel in PERIOD_PRESETS %}
+            {% if pkey == 'custom' %}
+            <button type="button" @click="customRange = !customRange"
+              :class="customRange ? 'bg-dusty text-white' : 'bg-white text-berry border border-rosepastel hover:bg-blush'"
+              class="px-3 py-1.5 rounded-full text-xs font-bold transition">
+              {{ plabel }}
+            </button>
+            {% else %}
+            <a href="{{ period_action }}?period={{ pkey }}"
+              class="px-3 py-1.5 rounded-full text-xs font-bold transition {{ 'bg-dusty text-white' if period.key == pkey else 'bg-white text-berry border border-rosepastel hover:bg-blush' }}">
+              {{ plabel }}
+            </a>
+            {% endif %}
+          {% endfor %}
+          <a href="/admin/export-csv" class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center gap-1">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+          </a>
+        </div>
+
+        <!-- Custom Date Range Picker -->
+        <form x-show="customRange" x-cloak method="get" action="{{ period_action }}" class="flex flex-wrap items-center gap-2 bg-white px-3 py-2 rounded-2xl border border-rosepastel text-xs">
+          <input type="hidden" name="period" value="custom" />
+          <label class="font-bold text-berry">Dari:</label>
+          <input type="date" name="date_from" value="{{ period.date_from }}" required class="rounded-xl border border-rosepastel px-2.5 py-1" />
+          <label class="font-bold text-berry">Sampai:</label>
+          <input type="date" name="date_to" value="{{ period.date_to }}" required class="rounded-xl border border-rosepastel px-2.5 py-1" />
+          <button type="submit" class="px-3 py-1 rounded-xl bg-dusty text-white font-bold">Terapkan</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if flash_msg %}
+    <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-bold text-emerald-800">{{ flash_msg }}</div>
+    {% endif %}
+    {% if err_msg %}
+    <div class="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm font-bold text-rose-800">{{ err_msg }}</div>
+    {% endif %}
+
+    <!-- Contextual KPI Strip -->
+    {% if kpis is defined and kpis %}
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-{{ [kpis | length, 6] | min }} gap-3.5">
+      {% for card in kpis %}
+      {% set tone_cls = {
+        'berry': 'text-berry',
+        'emerald': 'text-emerald-700',
+        'amber': 'text-amber-600',
+        'rose': 'text-rose-600',
+      }.get(card.tone, 'text-berry') %}
+      <div class="bg-white rounded-2xl p-4 border border-rosepastel/70 shadow-xs">
+        <p class="text-[11px] font-bold text-berry/60">{{ card.label }}</p>
+        <p class="text-lg sm:text-xl font-extrabold {{ tone_cls }} mt-1 truncate" title="{{ card.value }}">{{ card.value }}</p>
+        {% if card.hint %}<p class="text-[10px] text-berry/55 mt-0.5 truncate">{{ card.hint }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block admin_body %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

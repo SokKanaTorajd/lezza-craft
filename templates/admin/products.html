@@ -1,0 +1,154 @@
+{% extends "admin/_layout.html" %}
+{% from "admin/_pagination.html" import render_pagination %}
+
+{% block admin_body %}
+<div x-data="{ createOpen: false, editOpen: false, editData: {}, delModal: { open: false, id: null, name: '' } }" class="space-y-5">
+  <!-- Tabs + Add Product -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div class="flex flex-wrap gap-1.5">
+      {% for tkey, tlabel in [
+        ('all', 'Semua Produk'),
+        ('active', 'Tersedia / Aktif'),
+        ('out_of_stock', 'Stok Habis'),
+        ('archived', 'Diarsipkan'),
+      ] %}
+      <a href="/admin/products?tab={{ tkey }}"
+        class="px-4 py-2 rounded-full text-xs font-bold transition {{ 'bg-dusty text-white shadow-sm' if active_tab == tkey else 'bg-white text-berry border border-rosepastel hover:bg-blush' }}">
+        {{ tlabel }}
+      </a>
+      {% endfor %}
+    </div>
+    <button type="button" @click="createOpen = true"
+      class="inline-flex items-center gap-1.5 rounded-full bg-berry hover:bg-dusty text-white text-xs font-bold px-4 py-2.5 shadow-sm self-start">
+      <i data-lucide="plus" class="w-4 h-4"></i> Tambah Produk
+    </button>
+  </div>
+
+  <div class="bg-white rounded-3xl border border-rosepastel/70 p-6 space-y-4">
+    <form method="get" action="/admin/products" class="flex flex-wrap gap-2 text-xs">
+      <input type="hidden" name="tab" value="{{ active_tab }}" />
+      <input type="search" name="q" value="{{ q }}" placeholder="Cari nama atau deskripsi produk..."
+        class="flex-1 min-w-[220px] rounded-2xl border border-rosepastel px-4 py-2.5 font-semibold" />
+      <button type="submit" class="rounded-2xl bg-dusty text-white font-bold px-5 py-2.5">Cari</button>
+    </form>
+
+    {% set base_url = '/admin/products?tab=' ~ active_tab ~ '&q=' ~ (q | urlencode) %}
+    {{ render_pagination(page_obj, base_url) }}
+
+    {% if not page_obj.items %}
+    <p class="text-sm text-berry/65 py-8 text-center">Tidak ada produk pada tab ini.</p>
+    {% else %}
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for p in page_obj.items %}
+      <div class="rounded-2xl border border-blush p-4 bg-cream/60 flex flex-col justify-between gap-3">
+        <div class="flex gap-3">
+          <img src="{{ p.image_url }}" alt="{{ p.name }}" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-blush" />
+          <div class="min-w-0 text-xs space-y-1">
+            <p class="font-bold text-berry truncate">{{ p.name }}</p>
+            <p class="font-extrabold text-dusty">{{ p.price | idr }} • {{ p.category.name if p.category else '-' }}</p>
+            <p class="text-[11px] {{ 'text-rose-600 font-bold' if p.is_sold_out else 'text-berry/70' }}">
+              {% if p.stock is none %}Pre-Order (Made by Order){% elif p.stock <= 0 %}Stok Habis (0){% else %}Stok: {{ p.stock }} pcs{% endif %}
+              {% if p.is_featured %} • ★ Unggulan{% endif %}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-blush text-[11px] font-bold">
+          <button type="button"
+            @click="editData = { id: {{ p.id }}, name: {{ p.name | tojson }}, category_id: {{ p.category_id }}, price: {{ p.price }}, stock: {{ (p.stock | string) if p.stock is not none else '' | tojson }}, badge: {{ (p.badge or '') | tojson }}, description: {{ p.description | tojson }}, is_featured: {{ 'true' if p.is_featured else 'false' }} }; editOpen = true"
+            class="px-2.5 py-1 rounded-lg bg-white border border-rosepastel text-berry">Edit</button>
+          <form method="post" action="/admin/products/{{ p.id }}/toggle">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <button class="px-2.5 py-1 rounded-lg {{ 'bg-emerald-100 text-emerald-800' if p.is_available else 'bg-gray-200 text-gray-700' }}">
+              {{ 'Aktif' if p.is_available else 'Disembunyikan' }}
+            </button>
+          </form>
+          <form method="post" action="/admin/products/{{ p.id }}/archive">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <button class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">
+              {{ 'Pulihkan' if p.is_archived else 'Arsipkan' }}
+            </button>
+          </form>
+          <button type="button" @click="delModal = { open: true, id: {{ p.id }}, name: {{ p.name | tojson }} }"
+            class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 ml-auto">Hapus</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {{ render_pagination(page_obj, base_url) }}
+  </div>
+
+  <!-- Create Modal -->
+  <div x-show="createOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-berrydark/50">
+    <div @click.outside="createOpen = false" class="w-full max-w-md bg-white rounded-3xl border border-rosepastel p-6 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-xl font-bold text-berry">Tambah Produk Baru</h3>
+        <button type="button" @click="createOpen = false" class="p-1.5 rounded-xl bg-blush"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form method="post" action="/admin/products/create" enctype="multipart/form-data" class="space-y-2.5 text-xs">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="text" name="name" required placeholder="Nama Produk" class="w-full rounded-xl border border-rosepastel px-3 py-2" />
+        <select name="category_id" required class="w-full rounded-xl border border-rosepastel px-3 py-2">
+          {% for cat in categories %}<option value="{{ cat.id }}">{{ cat.name }}</option>{% endfor %}
+        </select>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" name="price" required min="1000" value="40000" placeholder="Harga (Rp)" class="rounded-xl border border-rosepastel px-3 py-2" />
+          <input type="number" name="stock_raw" min="0" placeholder="Stok (kosong = PO)" class="rounded-xl border border-rosepastel px-3 py-2" />
+        </div>
+        <input type="text" name="badge" placeholder="Badge opsional (mis: Best Seller)" class="w-full rounded-xl border border-rosepastel px-3 py-2" />
+        <textarea name="description" rows="2" required placeholder="Deskripsi produk..." class="w-full rounded-xl border border-rosepastel px-3 py-2"></textarea>
+        <label class="flex items-center gap-2 font-bold text-berry"><input type="checkbox" name="is_featured" value="1" /> Tampilkan di Produk Unggulan Beranda</label>
+        <div>
+          <label class="block font-bold text-berry mb-1">Upload Foto (JPEG/PNG/WebP maks. 3 MB)</label>
+          <input type="file" name="image_file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-xl border border-rosepastel px-2 py-1.5" />
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-dusty text-white font-bold py-2.5">Simpan Produk</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div x-show="editOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-berrydark/50">
+    <div @click.outside="editOpen = false" class="w-full max-w-md bg-white rounded-3xl border border-rosepastel p-6 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-xl font-bold text-berry">Edit Produk</h3>
+        <button type="button" @click="editOpen = false" class="p-1.5 rounded-xl bg-blush"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form :action="'/admin/products/' + editData.id + '/update'" method="post" enctype="multipart/form-data" class="space-y-2.5 text-xs">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="text" name="name" x-model="editData.name" required class="w-full rounded-xl border border-rosepastel px-3 py-2" />
+        <select name="category_id" x-model="editData.category_id" required class="w-full rounded-xl border border-rosepastel px-3 py-2">
+          {% for cat in categories %}<option value="{{ cat.id }}">{{ cat.name }}</option>{% endfor %}
+        </select>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" name="price" x-model="editData.price" required min="1000" class="rounded-xl border border-rosepastel px-3 py-2" />
+          <input type="number" name="stock_raw" x-model="editData.stock" min="0" placeholder="Kosong = PO" class="rounded-xl border border-rosepastel px-3 py-2" />
+        </div>
+        <input type="text" name="badge" x-model="editData.badge" placeholder="Badge" class="w-full rounded-xl border border-rosepastel px-3 py-2" />
+        <textarea name="description" x-model="editData.description" rows="2" required class="w-full rounded-xl border border-rosepastel px-3 py-2"></textarea>
+        <label class="flex items-center gap-2 font-bold text-berry"><input type="checkbox" name="is_featured" value="1" :checked="editData.is_featured" /> Tampilkan di Produk Unggulan Beranda</label>
+        <div>
+          <label class="block font-bold text-berry mb-1">Ganti Foto (Opsional)</label>
+          <input type="file" name="image_file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-xl border border-rosepastel px-2 py-1.5" />
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-dusty text-white font-bold py-2.5">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Red Delete Confirmation -->
+  <div x-show="delModal.open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-berrydark/50">
+    <div @click.outside="delModal.open = false" class="w-full max-w-sm bg-white rounded-3xl border-2 border-rose-200 p-6 shadow-2xl space-y-4">
+      <h3 class="font-serif text-lg font-bold text-rose-700">Hapus <span x-text="delModal.name"></span>?</h3>
+      <p class="text-xs text-rose-800 bg-rose-50 p-3 rounded-xl">Penghapusan permanen tidak dapat dibatalkan. Gunakan Arsipkan jika hanya ingin menyembunyikan.</p>
+      <form :action="'/admin/products/' + delModal.id + '/delete'" method="post" class="flex gap-2 text-xs">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button type="button" @click="delModal.open = false" class="flex-1 rounded-xl bg-gray-100 py-2.5 font-bold">Batal</button>
+        <button type="submit" class="flex-1 rounded-xl bg-rose-600 text-white py-2.5 font-bold">Hapus Permanen</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends "admin/_layout.html" %}
+{% from "admin/_pagination.html" import render_pagination %}
+
+{% block admin_body %}
+<div x-data="{ addOpen: false, editOpen: false, editRev: {} }" class="space-y-5">
+  <!-- Filter Tabs + Add Manual Review -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div class="flex flex-wrap gap-1.5">
+      {% for fkey, flabel in [
+        ('all', 'Semua Ulasan'),
+        ('pending', 'Menunggu Persetujuan'),
+        ('approved', 'Ditampilkan'),
+        ('featured', 'Unggulan'),
+      ] %}
+      <a href="/admin/reviews?filter={{ fkey }}"
+        class="px-4 py-2 rounded-full text-xs font-bold transition {{ 'bg-dusty text-white shadow-sm' if active_filter == fkey else 'bg-white text-berry border border-rosepastel hover:bg-blush' }}">
+        {{ flabel }}
+      </a>
+      {% endfor %}
+    </div>
+    <button type="button" @click="addOpen = true"
+      class="inline-flex items-center gap-1.5 rounded-full bg-berry hover:bg-dusty text-white text-xs font-bold px-4 py-2.5 shadow-sm self-start">
+      <i data-lucide="plus" class="w-4 h-4"></i> Tambah Ulasan (WA/IG)
+    </button>
+  </div>
+
+  <div class="bg-white rounded-3xl border border-rosepastel/70 p-6 space-y-4">
+    <form method="get" action="/admin/reviews" class="flex gap-2 text-xs">
+      <input type="hidden" name="filter" value="{{ active_filter }}" />
+      <input type="search" name="q" value="{{ q }}" placeholder="Cari nama pengulas, produk, atau isi ulasan..."
+        class="flex-1 rounded-2xl border border-rosepastel px-4 py-2.5 font-semibold" />
+      <button class="rounded-2xl bg-dusty text-white font-bold px-5">Cari</button>
+    </form>
+
+    {% set base_url = '/admin/reviews?filter=' ~ active_filter ~ '&q=' ~ (q | urlencode) %}
+    {{ render_pagination(page_obj, base_url) }}
+
+    <div class="space-y-3">
+      {% for rev in page_obj.items %}
+      <div class="rounded-2xl border border-blush p-4 bg-cream/60 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="text-xs space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-extrabold text-berry">{{ rev.reviewer_name }}</span>
+            {% if rev.reviewer_location %}<span class="text-berry/60">({{ rev.reviewer_location }})</span>{% endif %}
+            <span class="text-amber-500">{{ '★' * rev.rating }}</span>
+            <span class="px-2 py-0.5 rounded-full bg-blush text-dusty text-[11px] font-bold">{{ rev.context_label }}</span>
+            {% if rev.is_approved %}
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Ditampilkan</span>
+            {% else %}
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Menunggu Approval</span>
+            {% endif %}
+            {% if rev.is_featured %}
+            <span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-[11px] font-bold">★ Unggulan</span>
+            {% endif %}
+          </div>
+          {% if rev.item_name %}<p class="text-[11px] font-bold text-berry/70">Item: {{ rev.item_name }}</p>{% endif %}
+          <p class="text-berry/85">"{{ rev.comment }}"</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold shrink-0">
+          <button type="button"
+            @click="editRev = { id: {{ rev.id }}, reviewer_name: {{ rev.reviewer_name | tojson }}, reviewer_location: {{ (rev.reviewer_location or '') | tojson }}, context_label: {{ rev.context_label | tojson }}, item_name: {{ (rev.item_name or '') | tojson }}, rating: {{ rev.rating }}, comment: {{ rev.comment | tojson }} }; editOpen = true"
+            class="px-3 py-1.5 rounded-xl bg-white border border-rosepastel text-berry">Edit</button>
+          {% if not rev.is_approved %}
+          <form method="post" action="/admin/reviews/{{ rev.id }}/approve">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <input type="hidden" name="return_filter" value="{{ active_filter }}" />
+            <button class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white">Setujui</button>
+          </form>
+          {% else %}
+          <form method="post" action="/admin/reviews/{{ rev.id }}/unapprove">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <input type="hidden" name="return_filter" value="{{ active_filter }}" />
+            <button class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800">Sembunyikan</button>
+          </form>
+          {% endif %}
+          <form method="post" action="/admin/reviews/{{ rev.id }}/feature">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <input type="hidden" name="return_filter" value="{{ active_filter }}" />
+            <button class="px-3 py-1.5 rounded-xl {{ 'bg-violet-600 text-white' if rev.is_featured else 'bg-violet-100 text-violet-800' }}">
+              {{ 'Lepas Unggulan' if rev.is_featured else 'Jadikan Unggulan' }}
+            </button>
+          </form>
+          <form method="post" action="/admin/reviews/{{ rev.id }}/delete" onsubmit="return confirm('Hapus ulasan ini permanen?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <input type="hidden" name="return_filter" value="{{ active_filter }}" />
+            <button class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700">Hapus</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {{ render_pagination(page_obj, base_url) }}
+  </div>
+
+  <!-- Add Manual Review Modal -->
+  <div x-show="addOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-berrydark/50">
+    <div @click.outside="addOpen = false" class="w-full max-w-md bg-white rounded-3xl border border-rosepastel p-6 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-xl font-bold text-berry">Tambah Ulasan Manual</h3>
+        <button type="button" @click="addOpen = false" class="p-1.5 rounded-xl bg-blush"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form method="post" action="/admin/reviews/create" class="space-y-2.5 text-xs">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="text" name="reviewer_name" required placeholder="Nama Pelanggan" class="w-full rounded-xl border border-rosepastel px-3 py-2" />
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" name="reviewer_location" placeholder="Kota (mis: Situbondo)" class="rounded-xl border border-rosepastel px-3 py-2" />
+          <select name="context_label" class="rounded-xl border border-rosepastel px-3 py-2">
+            <option value="Produk Kawat Bulu">Produk Kawat Bulu</option>
+            <option value="Pop-Up Class">Pop-Up Class</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" name="item_name" placeholder="Produk / Nama Kelas" class="rounded-xl border border-rosepastel px-3 py-2" />
+          <select name="rating" class="rounded-xl border border-rosepastel px-3 py-2">
+            <option value="5">★★★★★ (5)</option>
+            <option value="4">★★★★ (4)</option>
+            <option value="3">★★★ (3)</option>
+          </select>
+        </div>
+        <textarea name="comment" rows="3" required placeholder="Isi testimoni dari WhatsApp / Instagram..." class="w-full rounded-xl border border-rosepastel px-3 py-2"></textarea>
+        <div class="flex gap-4 font-bold text-berry">
+          <label class="flex items-center gap-1.5"><input type="checkbox" name="publish_now" value="1" checked /> Langsung Tampilkan</label>
+          <label class="flex items-center gap-1.5"><input type="checkbox" name="is_featured" value="1" /> Jadikan Unggulan</label>
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-dusty text-white font-bold py-2.5">Simpan Ulasan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Review Modal -->
+  <div x-show="editOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-berrydark/50">
+    <div @click.outside="editOpen = false" class="w-full max-w-md bg-white rounded-3xl border border-rosepastel p-6 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-xl font-bold text-berry">Edit Ulasan</h3>
+        <button type="button" @click="editOpen = false" class="p-1.5 rounded-xl bg-blush"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form :action="'/admin/reviews/' + editRev.id + '/update'" method="post" class="space-y-2.5 text-xs">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="text" name="reviewer_name" x-model="editRev.reviewer_name" required class="w-full rounded-xl border border-rosepastel px-3 py-2" />
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" name="reviewer_location" x-model="editRev.reviewer_location" placeholder="Kota" class="rounded-xl border border-rosepastel px-3 py-2" />
+          <select name="context_label" x-model="editRev.context_label" class="rounded-xl border border-rosepastel px-3 py-2">
+            <option value="Produk Kawat Bulu">Produk Kawat Bulu</option>
+            <option value="Pop-Up Class">Pop-Up Class</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" name="item_name" x-model="editRev.item_name" placeholder="Produk / Kelas" class="rounded-xl border border-rosepastel px-3 py-2" />
+          <select name="rating" x-model="editRev.rating" class="rounded-xl border border-rosepastel px-3 py-2">
+            <option value="5">★★★★★ (5)</option>
+            <option value="4">★★★★ (4)</option>
+            <option value="3">★★★ (3)</option>
+            <option value="2">★★ (2)</option>
+            <option value="1">★ (1)</option>
+          </select>
+        </div>
+        <textarea name="comment" x-model="editRev.comment" rows="3" required class="w-full rounded-xl border border-rosepastel px-3 py-2"></textarea>
+        <button type="submit" class="w-full rounded-xl bg-dusty text-white font-bold py-2.5">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

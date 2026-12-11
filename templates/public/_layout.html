@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% set contact = site_contact if site_contact is defined else get_site_contact() %}
+<div x-data="lezzaCart()" x-init="init()" @add-to-cart.window="add($event.detail)" class="min-h-screen flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-rosepastel/60">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5 group shrink-0">
+        <span class="w-9 h-9 rounded-2xl bg-gradient-to-br from-rosepastel to-dusty text-white flex items-center justify-center shadow-sm group-hover:rotate-6 transition">
+          <i data-lucide="flower-2" class="w-5 h-5"></i>
+        </span>
+        <div>
+          <span class="font-serif text-xl font-bold text-berry leading-none block">{{ settings.BRAND_NAME }}</span>
+          <span class="text-[11px] font-semibold italic text-dusty leading-none">{{ settings.BRAND_TAGLINE }}</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-bold">
+        {% set nav_links = [
+          ('home', '/', 'Beranda'),
+          ('about', '/about', 'Tentang Kami'),
+          ('products', '/products', 'Katalog'),
+          ('classes', '/classes', 'Pop-Up Class'),
+          ('collaborate', '/collaborate', 'Kolaborasi'),
+          ('cek-status', '/cek-status', 'Cek Status'),
+        ] %}
+        {% for key, href, label in nav_links %}
+        <a href="{{ href }}" class="transition {{ 'text-dusty underline decoration-2 underline-offset-4' if active_nav == key else 'text-berry/80 hover:text-dusty' }}">
+          {{ label }}
+        </a>
+        {% endfor %}
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button
+          type="button"
+          @click="open = true"
+          class="relative inline-flex items-center gap-2 rounded-full bg-blush hover:bg-rosepastel/70 text-berry font-bold px-3.5 py-2 text-xs sm:text-sm transition"
+          aria-label="Buka Keranjang"
+        >
+          <i data-lucide="shopping-bag" class="w-4 h-4 text-dusty"></i>
+          <span class="hidden sm:inline">Keranjang</span>
+          <span x-show="count > 0" x-text="count" x-cloak
+            class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-dusty text-white text-[11px] font-extrabold"></span>
+        </button>
+
+        <button type="button" @click="mobileNav = !mobileNav" class="lg:hidden p-2 rounded-xl bg-blush text-berry" aria-label="Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div x-show="mobileNav" x-cloak @click.outside="mobileNav = false"
+      class="lg:hidden bg-white border-b border-rosepastel px-4 py-4 space-y-1.5 text-sm font-bold text-berry shadow-soft">
+      <a href="/" class="block py-2 px-3 rounded-xl hover:bg-blush">Beranda</a>
+      <a href="/about" class="block py-2 px-3 rounded-xl hover:bg-blush">Tentang Kami</a>
+      <a href="/products" class="block py-2 px-3 rounded-xl hover:bg-blush">Katalog Produk</a>
+      <a href="/classes" class="block py-2 px-3 rounded-xl hover:bg-blush">Pop-Up Class</a>
+      <a href="/collaborate" class="block py-2 px-3 rounded-xl hover:bg-blush">Kolaborasi</a>
+      <a href="/cek-status" class="block py-2 px-3 rounded-xl hover:bg-blush">Cek Status Pesanan & Kelas</a>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    {% block page_body %}{% endblock %}
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-berry text-white pt-14 pb-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-white/15">
+      <div class="lg:col-span-2 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl bg-rosepastel text-berry flex items-center justify-center">
+            <i data-lucide="flower-2" class="w-5 h-5"></i>
+          </span>
+          <span class="font-serif text-2xl font-bold">{{ settings.BRAND_NAME }}</span>
+        </div>
+        <p class="font-serif italic text-rosepastel text-lg">"{{ settings.BRAND_TAGLINE }}"</p>
+        <p class="text-sm text-white/80 max-w-md leading-relaxed">
+          Kerajinan tangan kawat bulu (pipe cleaner) handmade & Pop-Up Class kreatif dari <strong>{{ settings.BRAND_LOCATION }}</strong>.
+        </p>
+      </div>
+
+      <div class="space-y-2.5 text-sm">
+        <p class="font-bold text-rosepastel uppercase text-xs tracking-wider">Hubungi Kami</p>
+        <p class="flex items-center gap-2 text-white/90">
+          <i data-lucide="map-pin" class="w-4 h-4 text-rosepastel shrink-0"></i>
+          {{ settings.BRAND_LOCATION }}
+        </p>
+        <a href="{{ contact.wa_url }}" target="_blank" rel="noopener noreferrer"
+          class="flex items-center gap-2 text-white/90 hover:text-rosepastel transition">
+          <i data-lucide="message-circle" class="w-4 h-4 text-rosepastel shrink-0"></i>
+          WhatsApp {{ contact.wa_display }}
+        </a>
+        <a href="{{ settings.INSTAGRAM_URL }}" target="_blank" rel="noopener noreferrer"
+          class="flex items-center gap-2 text-white/90 hover:text-rosepastel transition">
+          <i data-lucide="instagram" class="w-4 h-4 text-rosepastel shrink-0"></i>
+          Instagram {{ settings.INSTAGRAM_HANDLE }}
+        </a>
+      </div>
+
+      <div class="space-y-2.5 text-sm">
+        <p class="font-bold text-rosepastel uppercase text-xs tracking-wider">Jelajahi</p>
+        <ul class="space-y-1.5 text-xs text-white/85">
+          <li><a href="/about" class="hover:text-rosepastel">Tentang Lezza Craft</a></li>
+          <li><a href="/products" class="hover:text-rosepastel">Katalog Produk</a></li>
+          <li><a href="/classes" class="hover:text-rosepastel">Jadwal Pop-Up Class</a></li>
+          <li><a href="/collaborate" class="hover:text-rosepastel">Ajukan Kolaborasi</a></li>
+          <li><a href="/cek-status" class="hover:text-rosepastel">Cek Status Pesanan & Kelas</a></li>
+          <li><a href="/admin/login" class="text-white/60 hover:text-rosepastel">Admin Panel</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/70">
+      <p>© 2026 {{ settings.BRAND_NAME }} — {{ settings.BRAND_LOCATION }}. Hak cipta dilindungi.</p>
+      <p class="italic text-rosepastel">{{ settings.BRAND_TAGLINE }}</p>
+    </div>
+  </footer>
+
+  <!-- PERSISTENT CART & CHECKOUT DRAWER -->
+  <div x-show="open" x-cloak class="fixed inset-0 z-50 flex justify-end bg-berrydark/40 backdrop-blur-xs">
+    <div @click.outside="open = false" class="w-full max-w-md bg-cream h-full flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-white border-b border-rosepastel flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-berry">Keranjang Belanja</h3>
+          <p class="text-xs text-berry/65">Transfer resmi: {{ contact.bank_line }}</p>
+        </div>
+        <button type="button" @click="open = false" class="p-2 rounded-xl hover:bg-blush text-berry">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <template x-if="items.length === 0">
+          <div class="text-center py-12 space-y-3">
+            <p class="font-bold text-berry">Keranjang masih kosong</p>
+            <p class="text-xs text-berry/65">Yuk jelajahi katalog kerajinan kawat bulu kami!</p>
+            <a href="/products" class="inline-flex items-center gap-1.5 rounded-full bg-dusty text-white text-xs font-bold px-4 py-2">
+              Lihat Katalog Produk
+            </a>
+          </div>
+        </template>
+
+        <template x-if="items.length > 0">
+          <div class="space-y-4">
+            <div class="space-y-2.5">
+              <template x-for="item in items" :key="item.id">
+                <div class="bg-white rounded-2xl p-3 border border-rosepastel/60 flex items-center gap-3">
+                  <img :src="item.image_url" :alt="item.name" class="w-14 h-14 rounded-xl object-cover shrink-0" />
+                  <div class="flex-1 min-w-0">
+                    <p class="text-xs font-bold text-berry truncate" x-text="item.name"></p>
+                    <p class="text-xs font-extrabold text-dusty" x-text="formatRp(item.price)"></p>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" @click="changeQty(item.id, -1)" class="w-7 h-7 rounded-lg bg-blush text-berry font-bold text-xs">-</button>
+                    <span class="w-5 text-center text-xs font-bold" x-text="item.quantity"></span>
+                    <button type="button" @click="changeQty(item.id, 1)" class="w-7 h-7 rounded-lg bg-blush text-berry font-bold text-xs">+</button>
+                  </div>
+                </div>
+              </template>
+            </div>
+
+            <div class="bg-white rounded-2xl p-3.5 border border-rosepastel/60 space-y-2">
+              <label class="block text-xs font-bold text-berry">Kode Promo (Opsional — mis: <code>LEZZA10</code>)</label>
+              <div class="flex gap-2">
+                <input type="text" x-model="form.promo_code" placeholder="Masukkan kode promo"
+                  class="flex-1 rounded-xl border border-rosepastel px-3 py-2 text-xs uppercase font-bold" />
+                <button type="button" @click="applyPromo()"
+                  class="rounded-xl bg-blush hover:bg-rosepastel text-berry font-bold text-xs px-3.5 py-2">
+                  Pakai
+                </button>
+              </div>
+              <p x-show="promoMsg" x-text="promoMsg" class="text-[11px] font-bold" :class="promoDiscount > 0 ? 'text-emerald-700' : 'text-rose-600'"></p>
+            </div>
+
+            <div class="bg-blush/50 rounded-2xl p-4 text-xs space-y-1.5">
+              <div class="flex justify-between"><span>Subtotal</span><span class="font-bold" x-text="formatRp(subtotal)"></span></div>
+              <div x-show="promoDiscount > 0" class="flex justify-between text-emerald-700 font-bold">
+                <span>Diskon Promo</span><span x-text="'-' + formatRp(promoDiscount)"></span>
+              </div>
+              <div class="flex justify-between text-sm font-extrabold text-berry pt-1.5 border-t border-rosepastel">
+                <span>Total</span><span x-text="formatRp(Math.max(0, subtotal - promoDiscount))"></span>
+              </div>
+            </div>
+
+            <form @submit.prevent="submit()" class="space-y-3 text-xs">
+              <input type="text" x-model="form.website_url" class="hp-field" tabindex="-1" autocomplete="off" />
+              <div>
+                <label class="block font-bold text-berry mb-1">Nama Pemesan</label>
+                <input type="text" required x-model="form.customer_name" placeholder="Nama lengkap"
+                  class="w-full rounded-xl border border-rosepastel bg-white px-3 py-2.5" />
+              </div>
+              <div>
+                <label class="block font-bold text-berry mb-1">No. WhatsApp</label>
+                <input type="tel" required x-model="form.customer_phone" placeholder="08xxxxxxxxxx"
+                  class="w-full rounded-xl border border-rosepastel bg-white px-3 py-2.5" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-bold text-berry mb-1">Pengambilan</label>
+                  <select x-model="form.delivery_method" class="w-full rounded-xl border border-rosepastel bg-white px-2.5 py-2.5">
+                    <option value="AMBIL_SENDIRI">Ambil di Situbondo</option>
+                    <option value="KURIR_SITUBONDO">Kurir Area Situbondo</option>
+                    <option value="EKSPEDISI">Ekspedisi Luar Kota</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-berry mb-1">Pilihan Bayar</label>
+                  <select x-model="form.payment_option" class="w-full rounded-xl border border-rosepastel bg-white px-2.5 py-2.5">
+                    <option value="LUNAS">Bayar Lunas 100%</option>
+                    <option value="DP_50">DP 50% Dulu</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block font-bold text-berry mb-1">Alamat / Catatan Custom Warna</label>
+                <textarea rows="2" x-model="form.notes" placeholder="Contoh: request warna pastel lilac & kartu ucapan"
+                  class="w-full rounded-xl border border-rosepastel bg-white px-3 py-2"></textarea>
+              </div>
+              <div x-show="error" x-text="error" x-cloak class="rounded-xl bg-rose-50 border border-rose-200 p-2.5 font-bold text-rose-700"></div>
+              <button type="submit" :disabled="loading"
+                class="w-full rounded-2xl bg-dusty hover:bg-berry text-white font-bold py-3 text-sm shadow-soft transition">
+                <span x-show="!loading">Buat Pesanan & Dapatkan Link WA</span>
+                <span x-show="loading" x-cloak>Memproses Pesanan...</span>
+              </button>
+            </form>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function lezzaCart() {
+    return {
+      mobileNav: false,
+      open: false,
+      items: [],
+      promoDiscount: 0,
+      promoMsg: '',
+      loading: false,
+      error: '',
+      form: {
+        customer_name: '',
+        customer_phone: '',
+        delivery_method: 'AMBIL_SENDIRI',
+        payment_option: 'LUNAS',
+        promo_code: '',
+        notes: '',
+        website_url: '',
+      },
+      init() {
+        try {
+          const saved = localStorage.getItem('lezza_cart_v1');
+          if (saved) this.items = JSON.parse(saved);
+        } catch (_) {}
+      },
+      save() {
+        try { localStorage.setItem('lezza_cart_v1', JSON.stringify(this.items)); } catch (_) {}
+      },
+      get count() {
+        return this.items.reduce((acc, i) => acc + i.quantity, 0);
+      },
+      get subtotal() {
+        return this.items.reduce((acc, i) => acc + i.price * i.quantity, 0);
+      },
+      formatRp(val) {
+        return 'Rp ' + Number(val || 0).toLocaleString('id-ID');
+      },
+      add(product) {
+        const existing = this.items.find(i => i.id === product.id);
+        if (existing) existing.quantity += 1;
+        else this.items.push({ ...product, quantity: 1 });
+        this.save();
+        this.open = true;
+      },
+      changeQty(id, delta) {
+        const idx = this.items.findIndex(i => i.id === id);
+        if (idx === -1) return;
+        this.items[idx].quantity += delta;
+        if (this.items[idx].quantity <= 0) this.items.splice(idx, 1);
+        this.promoDiscount = 0;
+        this.promoMsg = '';
+        this.save();
+      },
+      async applyPromo() {
+        this.promoMsg = '';
+        this.promoDiscount = 0;
+        if (!this.form.promo_code.trim() || this.items.length === 0) return;
+        const res = await fetch('/api/promos/validate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            code: this.form.promo_code,
+            items: this.items.map(i => ({ product_id: i.id, quantity: i.quantity })),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          this.promoMsg = data.detail || 'Kode promo tidak berlaku.';
+        } else {
+          this.promoDiscount = data.discount_amount;
+          this.promoMsg = `Promo ${data.code} aktif! Hemat ${this.formatRp(data.discount_amount)}.`;
+        }
+      },
+      async submit() {
+        this.error = '';
+        this.loading = true;
+        try {
+          const res = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ...this.form,
+              items: this.items.map(i => ({ product_id: i.id, quantity: i.quantity })),
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            this.error = data.detail || 'Gagal membuat pesanan.';
+          } else {
+            this.items = [];
+            this.save();
+            window.location.href = data.redirect_url;
+          }
+        } catch (_) {
+          this.error = 'Terjadi gangguan koneksi. Coba lagi.';
+        } finally {
+          this.loading = false;
+        }
+      },
+    };
+  }
+</script>
+{% block page_scripts %}{% endblock %}
+{% endblock %}

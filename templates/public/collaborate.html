@@ -1,0 +1,136 @@
+{% extends "public/_layout.html" %}
+{% block title %}Kolaborasi & Private Event — {{ settings.BRAND_NAME }}{% endblock %}
+
+{% block page_body %}
+<section class="py-12 sm:py-16 bg-gradient-to-b from-blush/55 to-cream"
+  x-data="{ loading: false, err: '', ok: '', waLink: '#', form: { contact_name: '', organization_name: '', phone: '', collab_type: 'Kafe / Coffee Shop', estimated_participants: 15, preferred_date: {{ min_collab_date | tojson }}, preferred_time_slot: 'SORE', location: 'Situbondo', message: '', website_url: '' }, async send() { this.err=''; this.ok=''; this.loading=true; try { const r = await fetch('/api/collaborations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(this.form)}); const d = await r.json(); if(!r.ok){ this.err = d.detail || 'Gagal mengirim pengajuan.'; } else { this.ok = d.message + ' (Kode: ' + d.inquiry_code + ')'; this.waLink = d.wa_url; this.form.message=''; } } catch(_) { this.err='Gangguan koneksi.'; } finally { this.loading=false; } } }">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 items-start">
+    <div class="lg:col-span-7 space-y-6">
+      <div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-rosepastel text-xs font-extrabold text-dusty mb-3">
+          <i data-lucide="handshake" class="w-3.5 h-3.5"></i> Open Collaboration
+        </span>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-berry">Berkolaborasi Bersama Lezza Craft</h1>
+        <p class="text-sm sm:text-base text-berry/80 mt-2 leading-relaxed">
+          Hadirkan kehangatan kerajinan kawat bulu ke kafe, komunitas, sekolah, maupun perayaan spesial Anda di Situbondo dan sekitarnya.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        {% for pkg in collab_packages %}
+        <div class="bg-white rounded-3xl border border-rosepastel/70 p-5 flex flex-col justify-between shadow-card">
+          <div>
+            <span class="w-10 h-10 rounded-2xl bg-blush text-dusty inline-flex items-center justify-center mb-3">
+              <i data-lucide="{{ pkg.icon }}" class="w-5 h-5"></i>
+            </span>
+            <h2 class="font-bold text-base text-berry">{{ pkg.title }}</h2>
+            <p class="text-xs text-berry/75 mt-1.5 leading-relaxed">{{ pkg.desc }}</p>
+          </div>
+          <a href="{{ pkg.wa_url }}" target="_blank" rel="noopener noreferrer"
+            class="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-dusty hover:text-berry">
+            Diskusi Paket Ini <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <a href="{{ collab_wa_url }}" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-full bg-dusty hover:bg-berry text-white font-bold px-6 py-3 text-sm shadow-soft transition">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> Konsultasi via WhatsApp
+        </a>
+        <a href="{{ settings.INSTAGRAM_URL }}" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-full bg-white hover:bg-blush border border-rosepastel text-berry font-bold px-6 py-3 text-sm transition">
+          <i data-lucide="instagram" class="w-4 h-4 text-dusty"></i> Instagram {{ settings.INSTAGRAM_HANDLE }}
+        </a>
+      </div>
+    </div>
+
+    <!-- Form Pengajuan Kolaborasi (Date Picker >= H+3 + Dropdown Waktu) -->
+    <div class="lg:col-span-5 bg-white rounded-3xl border border-rosepastel p-6 sm:p-7 shadow-soft">
+      <h2 class="font-serif text-xl font-bold text-berry">Formulir Pengajuan Kolaborasi</h2>
+      <p class="text-xs text-berry/70 mt-1">Pilih tanggal rencana acara (minimal H+3) dan sesi waktu yang paling nyaman.</p>
+
+      <form @submit.prevent="send()" class="mt-4 space-y-3 text-sm">
+        <input type="text" x-model="form.website_url" class="hp-field" tabindex="-1" autocomplete="off" />
+
+        <div>
+          <label class="block text-xs font-bold text-berry mb-1">Nama PIC / Pemilik</label>
+          <input type="text" required x-model="form.contact_name" placeholder="Nama lengkap Anda"
+            class="w-full rounded-2xl border border-rosepastel bg-cream/60 px-3.5 py-2.5" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-berry mb-1">Nama Kafe / Komunitas / Acara</label>
+          <input type="text" required x-model="form.organization_name" placeholder="Contoh: Kopi Senja Situbondo"
+            class="w-full rounded-2xl border border-rosepastel bg-cream/60 px-3.5 py-2.5" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-berry mb-1">No. WhatsApp</label>
+            <input type="tel" required x-model="form.phone" placeholder="08xxxxxxxxxx"
+              class="w-full rounded-2xl border border-rosepastel bg-cream/60 px-3.5 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-berry mb-1">Jenis Kolaborasi</label>
+            <select x-model="form.collab_type" class="w-full rounded-2xl border border-rosepastel bg-cream/60 px-3 py-2.5">
+              <option value="Kafe / Coffee Shop">Kafe / Coffee Shop</option>
+              <option value="Komunitas & Event">Komunitas & Event</option>
+              <option value="Private Workshop">Private Workshop</option>
+              <option value="Souvenir / Brand">Souvenir / Brand</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-berry mb-1">Tanggal Acara (min. H+3)</label>
+            <input type="date" required min="{{ min_collab_date }}" x-model="form.preferred_date"
+              class="w-full rounded-2xl border border-rosepastel bg-cream/60 px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-berry mb-1">Pilihan Waktu</label>
+            <select x-model="form.preferred_time_slot" required class="w-full rounded-2xl border border-rosepastel bg-cream/60 px-3 py-2.5 text-xs">
+              {% for code, label in COLLAB_TIME_SLOTS.items() %}
+              <option value="{{ code }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-berry mb-1">Estimasi Peserta</label>
+            <input type="number" min="1" max="500" x-model.number="form.estimated_participants"
+              class="w-full rounded-2xl border border-rosepastel bg-cream/60 px-3.5 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-berry mb-1">Lokasi Acara</label>
+            <input type="text" x-model="form.location" placeholder="Area Situbondo"
+              class="w-full rounded-2xl border border-rosepastel bg-cream/60 px-3.5 py-2.5" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-berry mb-1">Pesan / Konsep Acara</label>
+          <textarea rows="3" required x-model="form.message" placeholder="Ceritakan konsep acara atau kebutuhan souvenir Anda..."
+            class="w-full rounded-2xl border border-rosepastel bg-cream/60 px-3.5 py-2.5"></textarea>
+        </div>
+
+        <div x-show="err" x-text="err" x-cloak class="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs font-bold text-rose-700"></div>
+        <div x-show="ok" x-cloak class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs font-bold text-emerald-800 space-y-1.5">
+          <p x-text="ok"></p>
+          <a :href="waLink" target="_blank" class="inline-flex items-center gap-1 underline text-emerald-900">Lanjutkan chat via WhatsApp →</a>
+        </div>
+
+        <button type="submit" :disabled="loading"
+          class="w-full rounded-2xl bg-dusty hover:bg-berry text-white font-bold py-3 text-sm shadow-soft transition">
+          <span x-show="!loading">Kirim Pengajuan Kolaborasi</span>
+          <span x-show="loading" x-cloak>Mengirim...</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

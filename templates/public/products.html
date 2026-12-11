@@ -1,0 +1,84 @@
+{% extends "public/_layout.html" %}
+{% block title %}Katalog Produk — {{ settings.BRAND_NAME }}{% endblock %}
+
+{% block page_body %}
+<section class="py-12 sm:py-16 bg-cream">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6"
+    x-data="{ cat: {{ initial_category | tojson }}, q: {{ initial_q | tojson }} }">
+    <div class="text-center max-w-2xl mx-auto space-y-2">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blush text-xs font-extrabold text-dusty">
+        <i data-lucide="flower" class="w-3.5 h-3.5"></i> Katalog Lengkap
+      </span>
+      <h1 class="font-serif text-3xl sm:text-4xl font-bold text-berry">Koleksi Kerajinan Kawat Bulu</h1>
+      <p class="text-sm text-berry/75">Pilih karya favoritmu — pesan langsung via WhatsApp atau masukkan ke keranjang untuk mendapatkan kode tracking pesanan.</p>
+    </div>
+
+    <!-- Search + Category Pills -->
+    <div class="mt-8 space-y-4">
+      <div class="max-w-md mx-auto">
+        <input type="search" x-model="q" placeholder="Cari produk (misal: pita, bando, buket, sakura)..."
+          class="w-full rounded-full border border-rosepastel bg-white px-5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-dusty/40" />
+      </div>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button type="button" @click="cat = 'semua'"
+          :class="cat === 'semua' ? 'bg-dusty text-white shadow-sm' : 'bg-white text-berry border border-rosepastel hover:bg-blush'"
+          class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition">
+          Semua
+        </button>
+        {% for c in categories %}
+        <button type="button" @click="cat = '{{ c.slug }}'"
+          :class="cat === '{{ c.slug }}' ? 'bg-dusty text-white shadow-sm' : 'bg-white text-berry border border-rosepastel hover:bg-blush'"
+          class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition">
+          {{ c.name }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="mt-9 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for p in products %}
+      <article
+        x-show="(cat === 'semua' || cat === {{ p.category_slug | tojson }}) && ({{ p.name | tojson }}.toLowerCase().includes(q.trim().toLowerCase()) || {{ p.description | tojson }}.toLowerCase().includes(q.trim().toLowerCase()))"
+        class="soft-card rounded-3xl overflow-hidden flex flex-col"
+      >
+        <div class="relative aspect-square bg-blush/40 overflow-hidden">
+          <img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy" class="w-full h-full object-cover transition duration-500 hover:scale-105" />
+          <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 text-[11px] font-bold text-berry shadow-sm">{{ p.category_name }}</span>
+          {% if p.is_sold_out %}
+          <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-rose-600 text-[11px] font-bold text-white shadow-sm">Stok Habis</span>
+          {% elif p.badge %}
+          <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-dusty text-[11px] font-bold text-white shadow-sm">{{ p.badge }}</span>
+          {% endif %}
+        </div>
+
+        <div class="p-5 flex-1 flex flex-col">
+          <div class="flex items-start justify-between gap-2">
+            <h2 class="font-serif text-lg font-bold text-berry leading-snug">{{ p.name }}</h2>
+            <p class="font-extrabold text-dusty text-base whitespace-nowrap">{{ p.price | idr }}</p>
+          </div>
+          <p class="text-[11px] font-bold mt-1 {{ 'text-rose-600' if p.is_sold_out else ('text-emerald-700' if p.stock else 'text-berry/60') }}">
+            {% if p.is_sold_out %}Stok sementara habis{% elif p.stock is not none %}Siap kirim (sisa {{ p.stock }} pcs){% else %}Dibuat sesuai pesanan (Pre-Order){% endif %}
+          </p>
+          <p class="text-xs sm:text-sm text-berry/75 mt-2 leading-relaxed flex-1">{{ p.description }}</p>
+
+          <div class="mt-5 pt-4 border-t border-blush flex items-center gap-2">
+            <a href="{{ p.wa_url }}" target="_blank" rel="noopener noreferrer"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-2xl bg-dusty hover:bg-berry text-white text-xs font-bold py-2.5 px-3 transition">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Pesan WhatsApp
+            </a>
+            {% if p.is_orderable %}
+            <button type="button"
+              @click="$dispatch('add-to-cart', { id: {{ p.id }}, name: {{ p.name | tojson }}, price: {{ p.price }}, image_url: {{ p.image_url | tojson }} })"
+              class="inline-flex items-center justify-center gap-1 rounded-2xl bg-blush hover:bg-rosepastel text-berry text-xs font-bold py-2.5 px-3.5 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Keranjang
+            </button>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Kartu Peserta {{ reg.reg_code }} — {{ settings.BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-cream py-10 px-4">
+  <div class="max-w-2xl mx-auto">
+    <a href="/classes" class="inline-flex items-center gap-2 text-sm font-semibold text-dusty hover:text-berry mb-6">
+      <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Pop-Up Class
+    </a>
+
+    <div class="bg-white rounded-3xl border border-rosepastel/70 shadow-soft overflow-hidden">
+      <div class="bg-gradient-to-r from-blush via-rosepastel/70 to-blush px-6 py-7 text-center">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 text-xs font-bold text-berry mb-3">
+          <i data-lucide="ticket" class="w-3.5 h-3.5"></i> Kartu Peserta Pop-Up Class
+        </span>
+        <h1 class="font-serif text-2xl sm:text-3xl font-bold text-berry">{{ reg.reg_code }}</h1>
+        <p class="text-sm font-semibold text-dusty mt-1">{{ session.title }}</p>
+
+        <div class="mt-4 flex flex-wrap justify-center gap-2">
+          {% set pmeta = PAYMENT_STATUS_META.get(reg.payment_status, {'label': reg.payment_status, 'cls': 'bg-gray-100 text-gray-800'}) %}
+          {% set ameta = ATTENDANCE_STATUS_META.get(reg.attendance_status, {'label': reg.attendance_status, 'cls': 'bg-gray-100 text-gray-800'}) %}
+          <span class="px-3.5 py-1 rounded-full text-xs font-bold border {{ pmeta.cls }}">{{ pmeta.label }}</span>
+          <span class="px-3.5 py-1 rounded-full text-xs font-bold border {{ ameta.cls }}">{{ ameta.label }}</span>
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <div class="grid sm:grid-cols-2 gap-4 bg-cream rounded-2xl p-5 border border-blush text-sm">
+          <div>
+            <p class="text-xs text-berry/60 font-semibold">Nama Peserta</p>
+            <p class="font-bold text-berry">{{ masked_name }} ({{ reg.seats }} kursi)</p>
+            <p class="text-xs text-berry/70">{{ masked_phone }} • {{ reg.participant_age_group }}</p>
+          </div>
+          <div>
+            <p class="text-xs text-berry/60 font-semibold">Jadwal & Lokasi</p>
+            <p class="font-bold text-berry">{{ session.session_date | id_date }}, {{ session.start_time }} WIB ({{ session.duration_hours }} jam)</p>
+            <p class="text-xs text-berry/70">{{ session.venue_name }}</p>
+          </div>
+        </div>
+
+        <div class="bg-blush/35 rounded-2xl p-5 border border-rosepastel/60 text-sm space-y-2">
+          <div class="flex justify-between">
+            <span class="text-berry/75">Subtotal ({{ reg.seats }} kursi × {{ session.price | idr }})</span>
+            <span class="font-semibold">{{ (reg.subtotal_amount or reg.total_amount) | idr }}</span>
+          </div>
+          {% if reg.discount_amount > 0 %}
+          <div class="flex justify-between text-emerald-700 font-semibold">
+            <span>Diskon Promo ({{ reg.promo_code }})</span>
+            <span>-{{ reg.discount_amount | idr }}</span>
+          </div>
+          {% endif %}
+          <div class="flex justify-between font-bold text-berry pt-1.5 border-t border-rosepastel/60">
+            <span>Total HTM</span>
+            <span>{{ reg.total_amount | idr }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-berry/75">Pilihan Pembayaran</span>
+            <span class="font-bold text-dusty">
+              {{ 'Transfer Sekarang' if reg.payment_method == 'TRANSFER_SEKARANG' else 'Bayar di Tempat (Hari-H)' }}
+            </span>
+          </div>
+          {% if reg.refunded_amount > 0 %}
+          <div class="flex justify-between text-rose-700 font-semibold">
+            <span>Dana Di-refund</span>
+            <span>{{ reg.refunded_amount | idr }}</span>
+          </div>
+          {% endif %}
+        </div>
+
+        {% if reg.payment_method == 'TRANSFER_SEKARANG' %}
+        <div class="bg-white rounded-2xl p-5 border-2 border-dashed border-rosepastel text-center">
+          <p class="text-xs font-bold uppercase tracking-wider text-dusty mb-1">Rekening Transfer Pop-Up Class</p>
+          <p class="text-lg font-extrabold text-berry">{{ site_contact.bank_name }} — {{ site_contact.account_number }}</p>
+          <p class="text-sm font-semibold text-berry/80">a.n. {{ site_contact.holder_name }}</p>
+        </div>
+        {% else %}
+        <div class="bg-violet-50 rounded-2xl p-4 border border-violet-200 text-xs text-violet-900">
+          <p class="font-bold mb-1">Pembayaran di Tempat (Hari-H)</p>
+          <p>Kursi Anda sudah kami catat! Silakan konfirmasi pendaftaran ke WhatsApp Admin agar kami bisa mengingatkan jadwal & cek kehadiran menjelang kelas dimulai.</p>
+        </div>
+        {% endif %}
+
+        <a href="{{ wa_url }}" target="_blank" rel="noopener noreferrer"
+          class="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-dusty hover:bg-berry text-white font-bold py-3.5 px-5 shadow-soft transition">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          Konfirmasi Pendaftaran via WhatsApp
+        </a>
+
+        <div class="bg-cream rounded-2xl p-4 border border-blush text-xs text-berry/75 space-y-1">
+          <p class="font-bold text-berry flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-dusty"></i> Kebijakan Ganti Jadwal & Refund
+          </p>
+          <p>Berhalangan hadir di hari-H? Tenang, Anda bisa mengajukan <strong>ganti jadwal (reschedule)</strong> ke sesi Pop-Up Class berikutnya atau <strong>refund</strong> dengan menghubungi Admin via WhatsApp minimal H-1 sebelum kelas dimulai.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

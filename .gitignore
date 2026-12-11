@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.local
+local_dev.db
+*.db
+.vercel/
+.DS_Store
+Thumbs.db
+
+# Raw unoptimized source photos (never commit to git)
+photos/
+products/
+
+# Local development upload fallback
+static/uploads/

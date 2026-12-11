@@ -1,0 +1,34 @@
+{# Reusable dual pagination macro; expects base_url (with trailing ? or &), page_obj #}
+{% macro render_pagination(page_obj, base_url) %}
+{% if page_obj and page_obj.total > 0 %}
+{% set sep = '&' if '?' in base_url else '?' %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-berry/75 py-2">
+  <p>
+    Menampilkan <strong>{{ page_obj.first_item }}–{{ page_obj.last_item }}</strong> dari <strong>{{ page_obj.total }}</strong> data
+    (Halaman {{ page_obj.page }} / {{ page_obj.pages }})
+  </p>
+  {% if page_obj.pages > 1 %}
+  <div class="flex flex-wrap items-center gap-1">
+    {% if page_obj.has_prev %}
+    <a href="{{ base_url }}{{ sep }}page={{ page_obj.page - 1 }}" class="px-3 py-1.5 rounded-xl bg-white border border-rosepastel hover:bg-blush font-bold text-berry">‹ Prev</a>
+    {% else %}
+    <span class="px-3 py-1.5 rounded-xl bg-gray-100 text-gray-400 font-bold">‹ Prev</span>
+    {% endif %}
+
+    {% for p in page_obj.window %}
+    <a href="{{ base_url }}{{ sep }}page={{ p }}"
+      class="px-3 py-1.5 rounded-xl font-bold {{ 'bg-dusty text-white' if p == page_obj.page else 'bg-white border border-rosepastel hover:bg-blush text-berry' }}">
+      {{ p }}
+    </a>
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+    <a href="{{ base_url }}{{ sep }}page={{ page_obj.page + 1 }}" class="px-3 py-1.5 rounded-xl bg-white border border-rosepastel hover:bg-blush font-bold text-berry">Next ›</a>
+    {% else %}
+    <span class="px-3 py-1.5 rounded-xl bg-gray-100 text-gray-400 font-bold">Next ›</span>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+{% endmacro %}

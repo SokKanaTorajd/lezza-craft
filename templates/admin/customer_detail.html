@@ -1,0 +1,98 @@
+{% extends "admin/_layout.html" %}
+
+{% block admin_body %}
+{% set c = profile.customer %}
+<div class="space-y-5">
+  <a href="/admin/customers" class="inline-flex items-center gap-1.5 text-xs font-bold text-dusty hover:underline">
+    ← Kembali ke Data Pelanggan
+  </a>
+
+  <!-- Profile Summary Cards -->
+  <div class="grid sm:grid-cols-4 gap-4">
+    <div class="bg-white rounded-2xl p-4 border border-rosepastel/70 text-xs">
+      <p class="text-berry/60 font-bold">Kontak & Alamat</p>
+      <p class="font-extrabold text-berry mt-1">{{ c.phone }}</p>
+      <p class="text-berry/75 mt-0.5">{{ c.last_address or 'Belum ada alamat' }}</p>
+    </div>
+    <div class="bg-white rounded-2xl p-4 border border-rosepastel/70 text-xs">
+      <p class="text-berry/60 font-bold">Keikutsertaan Kelas</p>
+      <p class="text-xl font-extrabold text-dusty mt-1">{{ profile.active_class_count }} kali</p>
+    </div>
+    <div class="bg-white rounded-2xl p-4 border border-rosepastel/70 text-xs">
+      <p class="text-berry/60 font-bold">Pesanan Produk</p>
+      <p class="text-xl font-extrabold text-berry mt-1">{{ profile.active_order_count }} kali</p>
+    </div>
+    <div class="bg-white rounded-2xl p-4 border border-rosepastel/70 text-xs">
+      <p class="text-berry/60 font-bold">Total Transaksi Bersih</p>
+      <p class="text-xl font-extrabold text-emerald-700 mt-1">{{ profile.total_spent | idr }}</p>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <!-- Riwayat Kelas -->
+    <div class="bg-white rounded-3xl border border-rosepastel/70 p-6 space-y-3">
+      <h2 class="font-serif text-lg font-bold text-berry">Riwayat Pop-Up Class ({{ profile.registrations | length }})</h2>
+      {% if not profile.registrations %}
+      <p class="text-xs text-berry/65">Belum pernah mengikuti Pop-Up Class.</p>
+      {% else %}
+      <div class="space-y-2.5 text-xs">
+        {% for r in profile.registrations %}
+        <div class="rounded-2xl border border-blush bg-cream/60 p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <a href="/admin/classes/{{ r.session_id }}" class="font-bold text-berry hover:underline">{{ r.session.title if r.session else '-' }}</a>
+            <p class="text-berry/70">{{ r.reg_code }} • {{ r.seats }} kursi • {{ r.session.session_date | id_date if r.session else '' }}</p>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ ATTENDANCE_STATUS_META.get(r.attendance_status, {}).get('cls', '') }}">
+            {{ ATTENDANCE_STATUS_META.get(r.attendance_status, {}).get('label', r.attendance_status) }}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Riwayat Pesanan -->
+    <div class="bg-white rounded-3xl border border-rosepastel/70 p-6 space-y-3">
+      <h2 class="font-serif text-lg font-bold text-berry">Riwayat Pesanan Produk ({{ profile.orders | length }})</h2>
+      {% if not profile.orders %}
+      <p class="text-xs text-berry/65">Belum ada pesanan produk.</p>
+      {% else %}
+      <div class="space-y-2.5 text-xs">
+        {% for o in profile.orders %}
+        <div class="rounded-2xl border border-blush bg-cream/60 p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <a href="/order/{{ o.order_code }}" target="_blank" class="font-bold text-berry hover:underline">{{ o.order_code }}</a>
+            <p class="text-berry/70">{% for it in o.items %}{{ it.product_name }} x{{ it.quantity }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+          </div>
+          <div class="text-right">
+            <p class="font-extrabold text-dusty">{{ o.total_amount | idr }}</p>
+            <span class="text-[11px] text-berry/70">{{ PROD_STATUS_META.get(o.production_status, {}).get('label', o.production_status) }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Riwayat Ulasan & Feedback -->
+  <div class="bg-white rounded-3xl border border-rosepastel/70 p-6 space-y-3">
+    <h2 class="font-serif text-lg font-bold text-berry">Ulasan & Feedback dari Pelanggan Ini ({{ profile.reviews | length }})</h2>
+    {% if not profile.reviews %}
+    <p class="text-xs text-berry/65">Pelanggan ini belum memberikan ulasan.</p>
+    {% else %}
+    <div class="grid md:grid-cols-2 gap-3 text-xs">
+      {% for rev in profile.reviews %}
+      <div class="rounded-2xl border border-blush bg-cream/60 p-4 space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-amber-500">{{ '★' * rev.rating }}</span>
+          <span class="font-bold text-dusty">{{ rev.context_label }}{% if rev.item_name %} • {{ rev.item_name }}{% endif %}</span>
+        </div>
+        <p class="text-berry/85">"{{ rev.comment }}"</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

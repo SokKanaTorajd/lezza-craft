@@ -1,0 +1,42 @@
+{% extends "admin/_layout.html" %}
+{% from "admin/_pagination.html" import render_pagination %}
+
+{% block admin_body %}
+<div class="bg-white rounded-3xl border border-rosepastel/70 p-6 space-y-4">
+  <form method="get" action="/admin/audit-logs" class="flex flex-wrap gap-2 text-xs">
+    <input type="search" name="q" value="{{ q }}" placeholder="Cari aksi atau deskripsi log..."
+      class="flex-1 min-w-[220px] rounded-2xl border border-rosepastel px-4 py-2.5 font-semibold" />
+    <select name="category" class="rounded-2xl border border-rosepastel px-3 py-2.5 font-semibold">
+      <option value="all" {{ 'selected' if category_filter == 'all' else '' }}>Semua Kategori</option>
+      {% for cat in ['AUTH', 'ORDER', 'WORKSHOP', 'KATALOG', 'PROMO', 'REVIEW', 'KOLABORASI', 'PENGATURAN', 'KEAMANAN'] %}
+      <option value="{{ cat }}" {{ 'selected' if category_filter == cat else '' }}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="rounded-2xl bg-dusty text-white font-bold px-5">Filter</button>
+  </form>
+
+  {% set base_url = '/admin/audit-logs?category=' ~ category_filter ~ '&q=' ~ (q | urlencode) %}
+  {{ render_pagination(page_obj, base_url) }}
+
+  <div class="space-y-2 text-xs">
+    {% for log in page_obj.items %}
+    <div class="rounded-2xl border border-blush bg-cream/60 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ 'bg-rose-100 text-rose-700' if log.level == 'WARNING' else 'bg-blush text-dusty' }}">{{ log.category }}</span>
+          <span class="font-bold text-berry">{{ log.action }}</span>
+          {% if log.entity_ref %}<span class="text-berry/60">({{ log.entity_ref }})</span>{% endif %}
+        </div>
+        <p class="text-berry/80 mt-0.5">{{ log.summary }}</p>
+      </div>
+      <div class="text-right text-[11px] text-berry/55 whitespace-nowrap">
+        <p>{{ log.created_at | wib }}</p>
+        {% if log.ip_address %}<p>IP: {{ log.ip_address }}</p>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {{ render_pagination(page_obj, base_url) }}
+</div>
+{% endblock %}

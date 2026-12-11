@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Pesanan {{ order.order_code }} — {{ settings.BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-cream py-10 px-4">
+  <div class="max-w-2xl mx-auto">
+    <a href="/" class="inline-flex items-center gap-2 text-sm font-semibold text-dusty hover:text-berry mb-6">
+      <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Beranda Lezza Craft
+    </a>
+
+    <div class="bg-white rounded-3xl border border-rosepastel/70 shadow-soft overflow-hidden">
+      <div class="bg-gradient-to-r from-blush via-rosepastel/60 to-blush px-6 py-7 text-center">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 text-xs font-bold text-berry mb-3">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Magic Tracking Link
+        </span>
+        <h1 class="font-serif text-2xl sm:text-3xl font-bold text-berry">Pesanan {{ order.order_code }}</h1>
+        <p class="text-sm text-berry/80 mt-1">{{ order.created_at | wib }}</p>
+
+        <div class="mt-4 flex flex-wrap justify-center gap-2">
+          {% set pmeta = PAYMENT_STATUS_META.get(order.payment_status, {'label': order.payment_status, 'cls': 'bg-gray-100 text-gray-800'}) %}
+          {% set cmeta = PROD_STATUS_META.get(order.production_status, {'label': order.production_status, 'cls': 'bg-gray-100 text-gray-800'}) %}
+          <span class="px-3.5 py-1 rounded-full text-xs font-bold border {{ pmeta.cls }}">{{ pmeta.label }}</span>
+          <span class="px-3.5 py-1 rounded-full text-xs font-bold border {{ cmeta.cls }}">{{ cmeta.label }}</span>
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <!-- Customer masked info -->
+        <div class="grid sm:grid-cols-2 gap-4 bg-cream rounded-2xl p-4 border border-blush">
+          <div>
+            <p class="text-xs text-berry/60 font-semibold">Pemesan</p>
+            <p class="font-bold text-berry">{{ masked_name }}</p>
+            <p class="text-xs text-berry/70">{{ masked_phone }}</p>
+          </div>
+          <div>
+            <p class="text-xs text-berry/60 font-semibold">Pengambilan / Pengiriman</p>
+            <p class="font-bold text-berry">{{ order.delivery_method.replace('_', ' ') }}</p>
+            {% if order.target_date %}
+            <p class="text-xs text-berry/70">Target Tanggal: {{ order.target_date | id_date }}</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Items -->
+        <div>
+          <h2 class="text-sm font-bold text-berry uppercase tracking-wider mb-3">Rincian Produk Kawat Bulu</h2>
+          <div class="divide-y divide-blush border border-blush rounded-2xl overflow-hidden">
+            {% for item in order.items %}
+            <div class="flex items-center justify-between px-4 py-3 text-sm bg-white">
+              <div>
+                <p class="font-bold text-berry">{{ item.product_name }}</p>
+                <p class="text-xs text-berry/60">{{ item.quantity }} x {{ item.unit_price | idr }}</p>
+              </div>
+              <p class="font-bold text-dusty">{{ item.subtotal | idr }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="space-y-2 text-sm bg-blush/35 rounded-2xl p-5 border border-rosepastel/60">
+          <div class="flex justify-between">
+            <span class="text-berry/75">Subtotal</span>
+            <span class="font-semibold">{{ order.subtotal_amount | idr }}</span>
+          </div>
+          {% if order.discount_amount > 0 %}
+          <div class="flex justify-between text-emerald-700">
+            <span>Diskon Promo ({{ order.promo_code }})</span>
+            <span class="font-bold">-{{ order.discount_amount | idr }}</span>
+          </div>
+          {% endif %}
+          <div class="flex justify-between text-base font-bold text-berry pt-2 border-t border-rosepastel/60">
+            <span>Total Tagihan</span>
+            <span>{{ order.total_amount | idr }}</span>
+          </div>
+          <div class="flex justify-between text-xs text-berry/80">
+            <span>Pilihan Bayar: {{ 'DP 50%' if order.payment_option == 'DP_50' else 'Bayar Lunas 100%' }}</span>
+            <span class="font-bold text-dusty">Nominal Transfer: {{ (order.dp_amount if order.payment_option == 'DP_50' else order.total_amount) | idr }}</span>
+          </div>
+          {% if order.paid_amount > 0 %}
+          <div class="flex justify-between text-xs text-emerald-700 font-semibold">
+            <span>Sudah Terbayar</span>
+            <span>{{ order.paid_amount | idr }}</span>
+          </div>
+          {% endif %}
+          {% if order.refunded_amount > 0 %}
+          <div class="flex justify-between text-xs text-rose-700 font-semibold">
+            <span>Dana Di-refund</span>
+            <span>{{ order.refunded_amount | idr }}</span>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Rekening BRI -->
+        <div class="bg-white rounded-2xl p-5 border-2 border-dashed border-rosepastel text-center">
+          <p class="text-xs font-bold uppercase tracking-wider text-dusty mb-1">Informasi Transfer Resmi</p>
+          <p class="text-lg font-extrabold text-berry">{{ site_contact.bank_name }} — {{ site_contact.account_number }}</p>
+          <p class="text-sm font-semibold text-berry/80">a.n. {{ site_contact.holder_name }}</p>
+          <p class="text-xs text-berry/60 mt-2">Setelah transfer, klik tombol WhatsApp di bawah untuk mengirim bukti bayar agar pesanan langsung masuk antrean craft.</p>
+        </div>
+
+        <!-- Primary CTA -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <a href="{{ wa_url }}" target="_blank" rel="noopener noreferrer"
+            class="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-dusty hover:bg-berry text-white font-bold py-3.5 px-5 shadow-soft transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            Kirim Order & Bukti Transfer via WA
+          </a>
+        </div>
+
+        <p class="text-center text-xs text-berry/65">
+          Ingin ubah detail atau batalkan pesanan?
+          <a href="{{ site_contact.wa_url }}?text=Halo%20Admin%20Lezza%20Craft%2C%20saya%20ingin%20konfirmasi%20perubahan%20pesanan%20{{ order.order_code }}" target="_blank" class="underline font-bold text-dusty">
+            Hubungi Admin via WhatsApp
+          </a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

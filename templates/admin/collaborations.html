@@ -1,0 +1,57 @@
+{% extends "admin/_layout.html" %}
+{% from "admin/_pagination.html" import render_pagination %}
+
+{% block admin_body %}
+<div class="bg-white rounded-3xl border border-rosepastel/70 p-6 space-y-4">
+  <form method="get" action="/admin/collaborations" class="flex flex-wrap gap-2 text-xs">
+    <input type="search" name="q" value="{{ q }}" placeholder="Cari nama instansi/kafe, PIC, atau kode CLB-..."
+      class="flex-1 min-w-[220px] rounded-2xl border border-rosepastel px-4 py-2.5 font-semibold" />
+    <select name="status" class="rounded-2xl border border-rosepastel px-3 py-2.5 font-semibold">
+      <option value="all">Semua Status</option>
+      {% for st in ['BARU', 'DIHUBUNGI', 'DISETUJUI', 'SELESAI', 'DITOLAK'] %}
+      <option value="{{ st }}" {{ 'selected' if status_filter == st else '' }}>{{ st }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="rounded-2xl bg-dusty text-white font-bold px-5">Filter</button>
+  </form>
+
+  {% set base_url = '/admin/collaborations?status=' ~ status_filter ~ '&q=' ~ (q | urlencode) %}
+  {{ render_pagination(page_obj, base_url) }}
+
+  <div class="space-y-3">
+    {% for item in page_obj.items %}
+    {% set c = item.obj %}
+    <div class="rounded-2xl border border-blush bg-cream/60 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="space-y-1 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-extrabold text-berry text-sm">{{ c.organization_name }}</span>
+          <span class="font-bold text-dusty">({{ c.collab_type }})</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ COLLAB_STATUS_META.get(c.status, {}).get('cls', '') }}">
+            {{ COLLAB_STATUS_META.get(c.status, {}).get('label', c.status) }}
+          </span>
+        </div>
+        <p class="text-berry/80">
+          PIC: <strong>{{ c.contact_name }}</strong> • {{ c.phone }} • Est. {{ c.estimated_participants or '-' }} peserta
+          {% if c.preferred_date %} • Jadwal: <strong>{{ c.preferred_date | id_date }}</strong> ({{ COLLAB_SLOT_LABELS.get(c.preferred_time_slot or '', '-') }}){% endif %}
+        </p>
+        <p class="text-berry/75">"{{ c.message }}"</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a href="{{ item.reply_wa }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Balas via WA</a>
+        <form method="post" action="/admin/collaborations/{{ c.id }}/status" class="flex gap-1">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <select name="status" class="rounded-xl border border-rosepastel bg-white text-xs px-2 py-1.5">
+            {% for st in ['BARU', 'DIHUBUNGI', 'DISETUJUI', 'SELESAI', 'DITOLAK'] %}
+            <option value="{{ st }}" {{ 'selected' if c.status == st else '' }}>{{ st }}</option>
+            {% endfor %}
+          </select>
+          <button class="px-3 py-1.5 rounded-xl bg-dusty text-white text-xs font-bold">Simpan</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {{ render_pagination(page_obj, base_url) }}
+</div>
+{% endblock %}

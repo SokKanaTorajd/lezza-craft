@@ -1,0 +1,45 @@
+{% extends "admin/_layout.html" %}
+{% from "admin/_pagination.html" import render_pagination %}
+
+{% block admin_body %}
+<div class="bg-white rounded-3xl border border-rosepastel/70 p-6 space-y-4">
+  <form method="get" action="/admin/customers" class="flex flex-wrap gap-2 text-xs">
+    <input type="search" name="q" value="{{ q }}" placeholder="Cari nama, no. WhatsApp, atau alamat pelanggan..."
+      class="flex-1 min-w-[220px] rounded-2xl border border-rosepastel px-4 py-2.5 font-semibold" />
+    <button type="submit" class="rounded-2xl bg-dusty text-white font-bold px-5 py-2.5">Cari</button>
+  </form>
+
+  {% set base_url = '/admin/customers?q=' ~ (q | urlencode) %}
+  {{ render_pagination(page_obj, base_url) }}
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-xs text-left">
+      <thead class="bg-blush/50 text-berry uppercase">
+        <tr>
+          <th class="px-4 py-2.5 rounded-l-xl">Nama Pelanggan</th>
+          <th class="px-4 py-2.5">WhatsApp</th>
+          <th class="px-4 py-2.5">Pesanan Produk</th>
+          <th class="px-4 py-2.5">Ikut Pop-Up Class</th>
+          <th class="px-4 py-2.5 rounded-r-xl">Terakhir Aktif</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-blush">
+        {% for cust in page_obj.items %}
+        <tr class="hover:bg-cream/60">
+          <td class="px-4 py-3 font-bold">
+            <a href="/admin/customers/{{ cust.id }}" class="text-dusty hover:underline">{{ cust.name }}</a>
+            {% if cust.last_address %}<p class="text-[11px] font-normal text-berry/65">{{ cust.last_address }}</p>{% endif %}
+          </td>
+          <td class="px-4 py-3">{{ cust.phone }}</td>
+          <td class="px-4 py-3 font-bold">{{ order_counts.get(cust.id, 0) }}x</td>
+          <td class="px-4 py-3 font-bold text-dusty">{{ class_counts.get(cust.id, 0) }}x</td>
+          <td class="px-4 py-3 text-berry/65">{{ cust.updated_at | wib }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {{ render_pagination(page_obj, base_url) }}
+</div>
+{% endblock %}

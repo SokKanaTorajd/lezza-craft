@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ settings.BRAND_NAME }} — {{ settings.BRAND_TAGLINE }}{% endblock %}</title>
+  <meta name="description" content="Lezza Craft — Kerajinan tangan kawat bulu (pipe cleaner) handmade & Pop-Up Class kreatif di Situbondo, Jawa Timur. Tiny craft, sweet moment." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFF9F5',
+            blush: '#FCE4EC',
+            rosepastel: '#F8BBD0',
+            dusty: '#AD1457',
+            berry: '#880E4F',
+            berrydark: '#5B0A35',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Quicksand"', '"Plus Jakarta Sans"', 'sans-serif'],
+            ui: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(173, 20, 87, 0.14)',
+            card: '0 8px 24px -8px rgba(136, 14, 79, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+    .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    body { background-color: #FFF9F5; color: #5B0A35; }
+    .soft-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(248, 187, 208, 0.65);
+      box-shadow: 0 8px 24px -8px rgba(136, 14, 79, 0.10);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+    .soft-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 34px -12px rgba(173, 20, 87, 0.20);
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="font-sans antialiased selection:bg-rosepastel selection:text-berry">
+  {% block content %}{% endblock %}
+
+  {% block floating_wa %}
+  {% set contact = site_contact if site_contact is defined else get_site_contact() %}
+  <a
+    href="{{ contact.wa_url }}?text=Halo%20Kak%20Admin%20Lezza%20Craft!%20Saya%20ingin%20tanya%20tentang%20produk%20kawat%20bulu%20%2F%20Pop-Up%20Class."
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Chat WhatsApp Lezza Craft"
+    class="fixed bottom-5 right-5 z-40 group flex items-center gap-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-3 shadow-lg shadow-emerald-600/30 transition-all duration-300 hover:scale-105"
+  >
+    <i data-lucide="message-circle" class="w-5 h-5 fill-white/20"></i>
+    <span class="hidden sm:inline text-sm font-bold tracking-wide">Chat WhatsApp</span>
+  </a>
+  {% endblock %}
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) window.lucide.createIcons();
+    });
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

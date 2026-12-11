@@ -1,0 +1,119 @@
+{% extends "admin/_layout.html" %}
+{% from "admin/_pagination.html" import render_pagination %}
+
+{% block admin_body %}
+<div x-data="{ cancelModal: { open: false, id: null, code: '', paid: 0 } }" class="space-y-4">
+  <!-- Search & Status Filter -->
+  <div class="bg-white rounded-3xl border border-rosepastel/70 p-5 space-y-4">
+    <form method="get" action="/admin/orders" class="flex flex-wrap items-center gap-2.5 text-xs">
+      <input type="hidden" name="period" value="{{ period.key }}" />
+      {% if period.date_from %}<input type="hidden" name="date_from" value="{{ period.date_from }}" />{% endif %}
+      {% if period.date_to %}<input type="hidden" name="date_to" value="{{ period.date_to }}" />{% endif %}
+      <input type="search" name="q" value="{{ q }}" placeholder="Cari kode LZC-, nama, atau no. WA..."
+        class="flex-1 min-w-[220px] rounded-2xl border border-rosepastel px-4 py-2.5 font-semibold" />
+      <select name="status" class="rounded-2xl border border-rosepastel px-3 py-2.5 font-semibold">
+        <option value="all" {{ 'selected' if status_filter == 'all' else '' }}>Semua Status</option>
+        <option value="MENUNGGU_BAYAR" {{ 'selected' if status_filter == 'MENUNGGU_BAYAR' else '' }}>Menunggu Bayar</option>
+        <option value="DP_50" {{ 'selected' if status_filter == 'DP_50' else '' }}>DP 50% Masuk</option>
+        <option value="LUNAS" {{ 'selected' if status_filter == 'LUNAS' else '' }}>Lunas</option>
+        <option value="ANTRIAN_CRAFT" {{ 'selected' if status_filter == 'ANTRIAN_CRAFT' else '' }}>Antrean Craft</option>
+        <option value="SELESAI" {{ 'selected' if status_filter == 'SELESAI' else '' }}>Selesai</option>
+        <option value="DIBATALKAN" {{ 'selected' if status_filter == 'DIBATALKAN' else '' }}>Dibatalkan</option>
+      </select>
+      <button type="submit" class="rounded-2xl bg-dusty hover:bg-berry text-white font-bold px-5 py-2.5">Cari</button>
+    </form>
+
+    {% set base_url = '/admin/orders?period=' ~ period.key ~ '&status=' ~ status_filter ~ '&q=' ~ (q | urlencode) %}
+    {{ render_pagination(page_obj, base_url) }}
+
+    {% if not page_obj.items %}
+    <p class="text-sm text-berry/65 py-8 text-center">Tidak ada pesanan yang cocok pada filter ini.</p>
+    {% else %}
+    <div class="space-y-3">
+      {% for o in page_obj.items %}
+      <div class="rounded-2xl border border-blush bg-cream/60 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="/order/{{ o.order_code }}" target="_blank" class="font-extrabold text-berry hover:underline">{{ o.order_code }}</a>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ PAYMENT_STATUS_META.get(o.payment_status, {}).get('cls', '') }}">
+              {{ PAYMENT_STATUS_META.get(o.payment_status, {}).get('label', o.payment_status) }}
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ PROD_STATUS_META.get(o.production_status, {}).get('cls', '') }}">
+              {{ PROD_STATUS_META.get(o.production_status, {}).get('label', o.production_status) }}
+            </span>
+            <span class="text-[11px] text-berry/60">{{ o.created_at | wib }}</span>
+          </div>
+          <p class="text-xs font-bold text-berry">{{ o.customer_name }} • {{ o.customer_phone }} • {{ o.delivery_method.replace('_',' ') }}</p>
+          <p class="text-xs text-berry/75">
+            {% for it in o.items %}{{ it.product_name }} (x{{ it.quantity }}){% if not loop.last %}, {% endif %}{% endfor %}
+            — <strong class="text-dusty">{{ o.total_amount | idr }}</strong>
+            {% if o.promo_code %}<span class="text-emerald-700 font-semibold">(Promo {{ o.promo_code }})</span>{% endif %}
+          </p>
+          {% if o.notes %}<p class="text-[11px] italic text-berry/65">Catatan: {{ o.notes }}</p>{% endif %}
+          {% if o.cancel_reason %}<p class="text-[11px] font-semibold text-rose-700">Alasan batal: {{ o.cancel_reason }}</p>{% endif %}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          {% if o.production_status != 'DIBATALKAN' %}
+            {% if o.payment_status == 'MENUNGGU_BAYAR' %}
+            <form method="post" action="/admin/orders/{{ o.id }}/confirm-payment">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <input type="hidden" name="mode" value="DP_50" />
+              <button class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">Konfirmasi DP 50%</button>
+            </form>
+            {% endif %}
+            {% if o.payment_status in ('MENUNGGU_BAYAR', 'DP_50') %}
+            <form method="post" action="/admin/orders/{{ o.id }}/confirm-payment">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <input type="hidden" name="mode" value="LUNAS" />
+              <button class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Konfirmasi Lunas</button>
+            </form>
+            {% endif %}
+            {% if o.payment_status != 'MENUNGGU_BAYAR' and o.production_status != 'SELESAI' %}
+            <form method="post" action="/admin/orders/{{ o.id }}/advance">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <button class="px-3 py-1.5 rounded-xl bg-dusty hover:bg-berry text-white text-xs font-bold">Lanjut Tahap Craft →</button>
+            </form>
+            {% endif %}
+            <button type="button"
+              @click="cancelModal = { open: true, id: {{ o.id }}, code: {{ o.order_code | tojson }}, paid: {{ o.paid_amount }} }"
+              class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-bold transition">
+              Batalkan
+            </button>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {{ render_pagination(page_obj, base_url) }}
+  </div>
+
+  <!-- Red Confirmation Modal -->
+  <div x-show="cancelModal.open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-berrydark/50">
+    <div @click.outside="cancelModal.open = false" class="w-full max-w-md bg-white rounded-3xl border-2 border-rose-200 p-6 shadow-2xl space-y-4">
+      <h3 class="font-serif text-xl font-bold text-rose-700">Batalkan Pesanan <span x-text="cancelModal.code"></span>?</h3>
+      <p class="text-xs text-rose-800 bg-rose-50 p-3 rounded-xl">Aksi pembatalan bersifat permanen dan tidak dapat di-undo.</p>
+      <form :action="'/admin/orders/' + cancelModal.id + '/cancel'" method="post" class="space-y-3 text-xs">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div>
+          <label class="block font-bold text-berry mb-1">Alasan Pembatalan</label>
+          <input type="text" name="reason" required minlength="3" placeholder="Contoh: Pembeli membatalkan via WA" class="w-full rounded-xl border border-rosepastel px-3 py-2" />
+        </div>
+        <div x-show="cancelModal.paid > 0">
+          <label class="block font-bold text-berry mb-1">Penanganan Dana Terbayar</label>
+          <select name="refund_choice" class="w-full rounded-xl border border-rosepastel px-3 py-2">
+            <option value="REFUND">Refund ke Pembeli</option>
+            <option value="DP_HANGUS">DP Hangus (Tetap Masuk Kas)</option>
+          </select>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" @click="cancelModal.open = false" class="flex-1 rounded-xl bg-gray-100 py-2.5 font-bold">Tutup</button>
+          <button type="submit" class="flex-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white py-2.5 font-bold">Ya, Batalkan Permanen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
