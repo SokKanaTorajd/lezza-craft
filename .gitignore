@@ -11,8 +11,8 @@ local_dev.db
 Thumbs.db
 
 # Raw unoptimized source photos (never commit to git)
-photos/
-products/
+photo-samples/
+product-samples/
 
 # Local development upload fallback
 static/uploads/
